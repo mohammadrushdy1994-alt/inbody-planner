@@ -88,6 +88,11 @@ svg{direction:ltr}
 .tips{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#a9c6dd}
 .tips li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-inline-end:6px;vertical-align:middle}
 .scan[data-s=done] .tips,.scan[data-s=busy] .tips{display:none}
+.rset{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.rset summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:36px;display:flex;align-items:center}
+.rset label{display:flex;flex-direction:column;gap:4px;margin:8px 0;color:var(--mut);font-size:13px}
+.rset input,.rset select{min-height:42px;font-size:15px}.rset input{direction:ltr}
+.rset p{margin:4px 0 2px;font-size:12.5px}
 @media(max-width:520px){.scan{grid-template-columns:1fr}.frame{width:min(190px,60%);justify-self:center}}
 .empty{margin-top:16px;display:grid;gap:4px;padding:22px;border-radius:18px;background:rgba(5,20,38,.45);border:1px solid rgba(255,255,255,.12);text-align:center}
 .empty b{font-size:22px}.empty span{color:#a9c6dd}
@@ -119,6 +124,11 @@ svg{direction:ltr}
       <div class="acts"><label class="ub"><input type="file" id="upFile" accept="image/*" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><span id="upBtnT" data-t="upB"></span></label><span class="fmt">JPG · PNG · WEBP</span></div>
       <div id="upMsg" role="status"></div>
       <div class="chips" id="upChips"></div>
+      <details class="rset" id="rset" hidden><summary data-t="rSet"></summary>
+        <label><span data-t="rEngL"></span><select id="rEng"><option value="ocr" data-t="rOcr"></option><option value="gemini">Gemini</option><option value="openai">ChatGPT (OpenAI)</option></select></label>
+        <label id="rKeyW"><span id="rKeyL"></span><input id="rKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key"></label>
+        <p class="mut" id="rNote"></p>
+      </details>
       <ul class="tips"><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li></ul>
     </div>
   </div>
@@ -449,6 +459,10 @@ const T={
  cNoWrite:['الحفظ في Claude محتاج إن صاحب الأبلكيشن يضيفك من قايمة المشاركة بصلاحية تسمح بالتعديل، أو استخدم نسخة الـ HTML.','Saving in Claude needs the app owner to add you from the share menu with a level that can edit, or use the HTML version.'],
  cExp:['نزّل نسخة احتياطية','Download backup'],cImp:['استرجع نسخة','Restore backup'],
  cOff:['ملفات العملاء مش متاحة في العرض ده؛ افتح الصفحة من claude.ai وانت مسجل دخول.','Client files are not available in this view; open the page on claude.ai while signed in.'],
+ rSet:['إعدادات القارئ','Reader settings'],rEngL:['طريقة القراية','Reading method'],rOcr:['على الجهاز (مجاني، من غير ذكاء اصطناعي)','On this device (free, no AI)'],
+ rKeyG:['مفتاح Gemini API (من Google AI Studio)','Gemini API key (from Google AI Studio)'],rKeyO:['مفتاح OpenAI API','OpenAI API key'],
+ rNoteO:['القراية بتتم على جهازك والصورة مش بتتبعت لأي حد. أول مرة بتحمّل القارئ (حوالي 10 ميجا) وممكن تاخد دقيقة، وبعدين أسرع. ممكن تفوّت أرقام، فراجعها.','Reading happens on your device and the photo is not sent anywhere. The first time downloads the reader (about 10 MB) and can take a minute. It may miss values, so check them.'],
+ rNoteA:['أدق من القراية على الجهاز. المفتاح بيتحفظ على جهازك بس، والصورة بتتبعت للشركة دي عشان تتقري.','More accurate than on-device reading. The key is stored only on this device, and the photo is sent to that company to be read.'],
  exH:['مش باكل:','I don’t eat:'],newDay:['اقترح يوم جديد','Suggest a new day'],noOpt:['مفيش اختيار يناسب الاستبعادات دي في الوجبة دي؛ شيل استبعاد.','No option fits these exclusions for this meal; remove one.'],
  emptyH:['ابدأ برفع التقرير','Start by uploading your report'],
  emptyP:['الخطة والوجبات والمدة هيظهروا أول ما الأرقام تتملى.','Your plan, meals and timeline appear as soon as the numbers are in.'],
@@ -969,7 +983,7 @@ $('pdfBtn').addEventListener('click',async()=>{
 /* ---------- InBody photo reader ---------- */
 let sampler=null,imgOK=false;
 if(window.claude&&window.claude.use){window.claude.use('sample').then(async x=>{sampler=x;if(x){const l=await x.limits().catch(()=>null);imgOK=!!(l&&l.images);if(l&&l.images)$('upFile').accept=l.images.mediaTypes.join(',')}upAvail()}).catch(()=>upAvail())}
-if(!window.claude)setTimeout(()=>upAvail(),0);
+if(!window.claude)setTimeout(()=>{$('rset').hidden=false;rsetUI()},0);
 function upAvail(){if(!sampler||!imgOK){$('upMsg').textContent=L==='ar'?'قراية الصور مش متاحة في العرض ده؛ افتح الصفحة من claude.ai أو اكتب الأرقام بإيدك.':'Photo reading is not available in this view; open the page on claude.ai or type the numbers in.'}}
 async function halves(file){
  try{const bmp=await createImageBitmap(file);const w=bmp.width,h=bmp.height,out=[];
@@ -980,18 +994,91 @@ const PROMPT=`You are reading a photo of an InBody body-composition result sheet
 Reply with ONLY this JSON object (numbers as plain numbers, null when a value is not printed or not legible; never guess):
 {"is_inbody":true,"sex":"m"|"f"|null,"age":number|null,"height_cm":number|null,"weight_kg":number|null,"smm_kg":number|null,"body_fat_mass_kg":number|null,"pbf_percent":number|null,"bmr_kcal":number|null,"visceral_fat_level":number|null,"waist_hip_ratio":number|null,"fat_control_kg":number|null,"muscle_control_kg":number|null,"test_date":"YYYY-MM-DD"|null,"history":[{"date":"YYYY-MM-DD","weight_kg":number,"smm_kg":number,"pbf_percent":number}]}
 Rules: Fat Control and Muscle Control keep their sign (e.g. -2.1). "smm_kg" is Skeletal Muscle Mass. "history" comes from the Body Composition History table, oldest first; empty array if there is none. InBody dates are usually month.day.year: if any history date has a first part above 12 it is day.month instead; use the history dates to decide the format of test_date. If the image is not an InBody sheet, reply {"is_inbody":false}.`;
+function parseInBody(raw){
+ let t=raw.replace(/[−–—]/g,'-').replace(/(\d)\s*\.\s+(\d)/g,'$1.$2').replace(/(\d)\s+\.(\d)/g,'$1.$2').replace(/(\d)\.\s*\n/g,'$1\n');
+ const num=s=>{if(s==null)return null;const v=parseFloat(String(s).replace(/\s+/g,'').replace(',','.'));return isFinite(v)?v:null};
+ const m=(re,f=1)=>{const x=t.match(re);return x?x[f]:null};
+ const r={};
+ const hm=t.match(/(\d{3})\s*cm\s+(\d{1,2})\s+(Male|Female)/i);
+ r.height_cm=num(hm?hm[1]:m(/Height[\s\S]{0,60}?(\d{3})\s*cm/i));
+ r.age=num(hm?hm[2]:null);
+ const g=hm?hm[3]:m(/\b(Male|Female)\b/i);r.sex=g?(/^f/i.test(g)?'f':'m'):null;
+ r.weight_kg=num(m(/(?:^|\n)[^\n]*\bWeight\b[^\n(]*?\)?\s*(\d{2,3}\.\d)\s*\(/i));
+ r.body_fat_mass_kg=num(m(/Body\s*Fat\s*Mass[^\n(]*?\)?\s*(\d{1,3}\.\d)\s*\(\s*\d/i));
+ r.smm_kg=num(m(/Skeletal\s*Muscle\s*Mass[^\n]*?(\d{2}\.\d)/i)||m(/\bSMM\b[^\n]*?(\d{2}\.\d)/i));
+ r.bmr_kcal=num(m(/Basal\s*Me\w*\s*Rate\D{0,12}(\d{3,4})/i));
+ r.visceral_fat_level=num(m(/Visceral\s*Fat\s*Level[\s\S]{0,320}?Level\s*(\d{1,2})\b/i)||m(/Visceral\s*Fat\s*Level\D{0,30}(\d{1,2})\b/i));
+ r.waist_hip_ratio=num(m(/Waist\s*-?\s*Hip\s*Ratio[\s\S]{0,120}?\b(0\.\d{2})\b/i));
+ const ctl=k=>{const s=m(new RegExp(k+'\\s*Control\\s*(-?\\s*\\d+(?:\\.\\s*\\d+)?)\\s*k','i'));return num(s)};
+ r.fat_control_kg=ctl('Fat');r.muscle_control_kg=ctl('Muscle');
+ const d=t.match(/(\d{2})\s*\.\s*(\d{2})\s*\.\s*(20\d{2})/);
+ if(d){let a=+d[1],b=+d[2];let mo=a,da=b;if(a>12){mo=b;da=a}r.test_date=`${d[3]}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`}else r.test_date=null;
+ const pbf=num(m(/\bPBF\b[^\n]*?(\d{1,2}\.\d)/));r.pbf_percent=pbf;
+ // sanity ranges
+ const rng={height_cm:[120,220],age:[10,100],weight_kg:[30,250],body_fat_mass_kg:[1,150],smm_kg:[10,70],bmr_kcal:[800,3500],visceral_fat_level:[1,30],waist_hip_ratio:[0.5,1.3],fat_control_kg:[-80,30],muscle_control_kg:[-10,30],pbf_percent:[3,70]};
+ for(const k in rng){if(r[k]!=null&&(r[k]<rng[k][0]||r[k]>rng[k][1]))r[k]=null}
+ if(r.weight_kg&&r.body_fat_mass_kg&&r.body_fat_mass_kg>=r.weight_kg)r.body_fat_mass_kg=null;
+ r.history=[];r.is_inbody=/InBody|Body\s*Composition/i.test(t);
+ return r;
+}
+
+const RK='inbodyReader';let RS={eng:'ocr',key:''};try{RS={...RS,...JSON.parse(localStorage.getItem(RK)||'{}')}}catch(e){}
+function rsetUI(){$('rEng').value=RS.eng;$('rKey').value=RS.key||'';$('rKeyW').hidden=RS.eng==='ocr';$('rKeyL').textContent=RS.eng==='gemini'?t('rKeyG'):t('rKeyO');$('rNote').textContent=RS.eng==='ocr'?t('rNoteO'):t('rNoteA')}
+function rsetSave(){RS={eng:$('rEng').value,key:$('rKey').value.trim()};try{localStorage.setItem(RK,JSON.stringify(RS))}catch(e){}rsetUI()}
+const b64=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(b)});
+const jparse=txt=>{try{return JSON.parse(txt)}catch(e){const a=txt.indexOf('{'),z=txt.lastIndexOf('}');if(a>=0&&z>a)return JSON.parse(txt.slice(a,z+1));throw {code:'invalid_json'}}};
+async function readGemini(imgs){
+ const parts=[{text:PROMPT+(imgs.length>1?'\nImage 1 is the top part and image 2 the bottom part of the same sheet (they overlap).':'')}];
+ for(const b of imgs)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(b)}});
+ for(const model of ['gemini-flash-latest','gemini-3.6-flash','gemini-3.5-flash','gemini-2.5-flash']){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':RS.key},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:0,responseMimeType:'application/json'}})});
+  if(r.status===404)continue;
+  if(r.status===400||r.status===401||r.status===403)throw {code:'bad_key'};
+  if(r.status===429)throw {code:'rate_limited'};
+  if(!r.ok)throw {code:'upstream'};
+  const j=await r.json();const txt=((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('');return jparse(txt);
+ }
+ throw {code:'upstream'};
+}
+async function readOpenAI(imgs){
+ const content=[{type:'text',text:PROMPT+(imgs.length>1?'\nImage 1 is the top part and image 2 the bottom part of the same sheet (they overlap).':'')}];
+ for(const b of imgs)content.push({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+await b64(b),detail:'high'}});
+ for(const model of ['gpt-4.1-mini','gpt-4o-mini']){
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+RS.key},body:JSON.stringify({model,temperature:0,response_format:{type:'json_object'},messages:[{role:'user',content}]})});
+  if(r.status===404)continue;
+  if(r.status===401||r.status===403)throw {code:'bad_key'};
+  if(r.status===429)throw {code:'rate_limited'};
+  if(!r.ok)throw {code:'upstream'};
+  const j=await r.json();return jparse(j.choices?.[0]?.message?.content||'');
+ }
+ throw {code:'upstream'};
+}
+async function readOCR(file,prog){
+ if(!window.Tesseract)await loadJS('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').catch(()=>{throw {code:'offline'}});
+ let w=null;
+ const job=new Promise(async(res,rej)=>{
+  try{w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m&&typeof m.progress==='number')prog(m.status,m.progress)},errorHandler:()=>rej({code:'offline'})});
+   await w.setParameters({preserve_interword_spaces:'1'});const {data}=await w.recognize(file);res(parseInBody(data.text||''))}catch(e){rej({code:'offline'})}});
+ const to=new Promise((_,rej)=>setTimeout(()=>rej({code:'offline'}),180000));
+ try{return await Promise.race([job,to])}finally{try{w&&w.terminate()}catch(e){}}
+}
 let busyT=null;
 const BUSY=[['بقرا Body Composition Analysis…','Reading Body Composition Analysis…'],['بقرا Muscle-Fat Analysis…','Reading Muscle-Fat Analysis…'],['بقرا Obesity Analysis…','Reading Obesity Analysis…'],['بقرا Body Composition History…','Reading Body Composition History…'],['بطابق الأرقام…','Cross-checking the values…']];
 function setS(st,m){$('upBox').dataset.s=st;if(m!=null)$('upMsg').textContent=m}
 async function readInBody(file){
  const ar=L==='ar';
- if(!sampler||!imgOK){upAvail();setS('err');return}
+ const inClaude=!!window.claude;
+ if(inClaude&&(!sampler||!imgOK)){upAvail();setS('err');return}
+ const eng=inClaude?'claude':((RS.eng==='gemini'||RS.eng==='openai')&&RS.key?RS.eng:'ocr');
  $('upImg').src=URL.createObjectURL(file);$('upImg').hidden=false;$('upChips').innerHTML='';
  let bi=0;setS('busy',tr(BUSY[0]));clearInterval(busyT);busyT=setInterval(()=>{bi=(bi+1)%BUSY.length;$('upMsg').textContent=tr(BUSY[bi])},2600);
  try{
-  const parts=await halves(file);
-  const lim=await sampler.limits().catch(()=>null);const two=parts&&lim&&lim.images&&lim.images.maxCount>=2;
-  const r=await sampler.json(PROMPT+(two?'\nImage 1 is the top part and image 2 the bottom part of the same sheet (they overlap).':''),{images:two?parts:[file]});
+  let r;
+  if(eng==='claude'){const parts=await halves(file);
+   const lim=await sampler.limits().catch(()=>null);const two=parts&&lim&&lim.images&&lim.images.maxCount>=2;
+   r=await sampler.json(PROMPT+(two?'\nImage 1 is the top part and image 2 the bottom part of the same sheet (they overlap).':''),{images:two?parts:[file]});}
+  else if(eng==='ocr'){clearInterval(busyT);r=await readOCR(file,(st,p)=>{$('upMsg').textContent=(/recogniz/i.test(st)?(ar?'بقرا الأرقام على الجهاز… ':'Reading on this device… '):(ar?'بجهز القارئ… ':'Preparing the reader… '))+Math.round(p*100)+'%'});}
+  else{const parts=(await halves(file))||[file];r=eng==='gemini'?await readGemini(parts):await readOpenAI(parts);}
   clearInterval(busyT);
   if(!r||r.is_inbody===false){setS('err',ar?'الصورة دي مش باينة إنها تقرير InBody. جرّب صورة أوضح للورقة كلها.':'This does not look like an InBody sheet. Try a clearer photo of the whole page.');return}
   const set=(id,v)=>{if(v===null||v===undefined||v==='')return 0;const e=$(id);e.value=v;e.classList.add('filled');return 1};
@@ -1006,17 +1093,18 @@ async function readInBody(file){
   render();
   const show=got.filter(([l])=>!['Sex','Date'].includes(l)).map(([l,v,u])=>`<span>${esc(l)} ${esc(v)}${u?' '+esc(u):''}</span>`);
   $('upChips').innerHTML=show.join('')+miss.map(l=>`<span class="miss">${esc(l)} ?</span>`).join('');
-  setS('done',ar?`تمام! اتقرا ${got.length} قيمة. راجع الخانات الخضرا تحت قبل ما تعتمد على الخطة.`:`Done! ${got.length} values read. Check the green fields below before relying on the plan.`);
+  setS('done',(ar?`تمام! اتقرا ${got.length} قيمة. راجع الخانات الخضرا تحت قبل ما تعتمد على الخطة.`:`Done! ${got.length} values read. Check the green fields below before relying on the plan.`)+(eng==='ocr'&&miss.length?(ar?' اكتب الناقص (الأصفر) بإيدك.':' Type the missing (yellow) ones in.'):''));
   $('upBtnT').textContent=t('upB2');
   setTimeout(()=>{$('heroWrap').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})},600);
  }catch(e){
   clearInterval(busyT);
-  const m={not_granted:['لازم توافق إن الصفحة تستخدم Claude عشان تقرا الصورة.','Allow this page to use Claude to read the photo.'],rate_limited:['ضغط كتير دلوقتي، جرّب بعد شوية.','Too many requests right now; try again shortly.'],image_rejected:['الصورة مش مقبولة (النوع أو الحجم). جرّب صورة JPG أو PNG.','That image was rejected (type or size). Try a JPG or PNG.'],invalid_json:['ما عرفتش أقرا الأرقام بوضوح. جرّب صورة أوضح.','Could not read the numbers clearly. Try a sharper photo.']}[e&&e.code]||['حصلت مشكلة في القراية، جرّب تاني.','Something went wrong reading it; please try again.'];
+  const m={not_granted:['لازم توافق إن الصفحة تستخدم Claude عشان تقرا الصورة.','Allow this page to use Claude to read the photo.'],rate_limited:['ضغط كتير دلوقتي، جرّب بعد شوية.','Too many requests right now; try again shortly.'],image_rejected:['الصورة مش مقبولة (النوع أو الحجم). جرّب صورة JPG أو PNG.','That image was rejected (type or size). Try a JPG or PNG.'],invalid_json:['ما عرفتش أقرا الأرقام بوضوح. جرّب صورة أوضح.','Could not read the numbers clearly. Try a sharper photo.'],offline:['ما قدرتش أحمّل القارئ؛ اتأكد إن النت شغال وجرّب تاني.','Could not load the reader; check your internet and try again.'],bad_key:['المفتاح غلط أو مش شغال. راجعه في «إعدادات القارئ».','The key is wrong or not active. Check it in “Reader settings”.'],upstream:['الخدمة مش بترد دلوقتي، جرّب تاني أو استخدم القراية على الجهاز.','The service is not responding; try again or use on-device reading.']}[e&&e.code]||['حصلت مشكلة في القراية، جرّب تاني.','Something went wrong reading it; please try again.'];
   setS('err',tr(m));
  }
 }
 $('frame').addEventListener('click',()=>{if($('upBox').dataset.s!=='busy')$('upFile').click()});
 $('frame').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('upBox').dataset.s!=='busy'){e.preventDefault();$('upFile').click()}});
+$('rEng').addEventListener('change',rsetSave);$('rKey').addEventListener('change',rsetSave);
 $('upFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)readInBody(f);e.target.value=''});
 const ub=$('upBox');
 ['dragenter','dragover'].forEach(v=>ub.addEventListener(v,e=>{e.preventDefault();ub.classList.add('drag')}));
@@ -1186,7 +1274,7 @@ $('exBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else{const k=b.dataset.k;excl.has(k)?excl.delete(k):excl.add(k);try{localStorage.setItem('inbodyExcl',JSON.stringify([...excl]))}catch(e){}}
  renderMeals(window.__last.o)});
 $('qNext').addEventListener('click',()=>{qi++;render()});
-const setL=x=>{L=x;if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
+const setL=x=>{L=x;if(!window.claude)setTimeout(rsetUI,0);if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
 $('bAr').addEventListener('click',()=>setL('ar'));$('bEn').addEventListener('click',()=>setL('en'));
 const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('proj'));
 applyLang();loadState();render();buildNav();
