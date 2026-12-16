@@ -1048,7 +1048,9 @@ async function cloudParts(file){
  return out}
 async function readCloud(file){
  let imgs;try{imgs=await cloudParts(file)}catch(e){imgs=[await b64(file)]}
- let r;try{r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images:imgs})})}catch(e){throw {code:'upstream'}}
+ const go=()=>fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images:imgs})});
+ let r;try{r=await go()}catch(e){r=null}
+ if(!r||r.status>=500){await new Promise(z=>setTimeout(z,1500));try{r=await go()}catch(e){throw {code:'upstream'}}}
  if(r.status===429)throw {code:'rate_limited'};
  if(r.status===400)throw {code:'image_rejected'};
  if(!r.ok)throw {code:'upstream'};
