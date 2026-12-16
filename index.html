@@ -222,6 +222,9 @@ input[type=number]{direction:ltr;text-align:start}
 .clist button.x{color:var(--red)}
 #cMsg{font-size:14px;font-weight:600;color:var(--teal)}
 #cMsg.e{color:var(--red)}
+.badf{outline:2px solid var(--red)!important;background:#fde8e4!important}
+#cRec{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fff6e6;border:1px dashed #e8b04b}#cRec b.code{display:block;font-size:22px;letter-spacing:2px;direction:ltr;text-align:center;margin:6px 0;font-family:ui-monospace,Consolas,monospace;color:#0B2440}
+#cRst{margin-top:10px}
 .lock{font-size:13px;color:var(--mut)}
 </style>
 <section id="cliSec" hidden>
@@ -241,10 +244,12 @@ input[type=number]{direction:ltr;text-align:start}
       <div class="chead"><div><b id="cName"></b><span id="cMeta" class="mut"></span></div><div class="cact"><button type="button" id="cSave" class="cbtn or" data-t="cSave"></button><button type="button" id="cClose" class="cbtn gh" data-t="cClose"></button></div></div>
       <div id="cProg" style="margin-top:12px"></div>
       <div class="scroll" style="margin-top:12px"><table class="clist" id="cList"></table></div>
-      <div style="margin-top:12px"><button type="button" id="cDel" class="cbtn gh" data-t="cDel"></button></div>
+      <div class="cact" style="margin-top:12px"><button type="button" id="cNewCode" class="cbtn gh" data-t="cNewCode" hidden></button><button type="button" id="cDel" class="cbtn gh" data-t="cDel"></button></div>
     </div>
     <div id="cMsg" role="status"></div>
-    <div id="cMsgAct" class="cact" hidden><button type="button" id="cRegHint" class="cbtn or" data-t="cRegHint"></button></div>
+    <div id="cMsgAct" class="cact" hidden><button type="button" id="cRegHint" class="cbtn or" data-t="cRegHint"></button><button type="button" id="cForgot" class="cbtn gh" data-t="cForgot"></button></div>
+    <div id="cRec" hidden><span data-t="cRecH"></span><b class="code" id="cRecCode"></b><span class="mut" data-t="cRecP"></span><div class="cact" style="margin-top:8px"><button type="button" id="cRecCopy" class="cbtn" data-t="cRecCopy"></button><button type="button" id="cRecOk" class="cbtn gh" data-t="cRecOk"></button></div></div>
+    <div id="cRst" class="cnew" hidden><b data-t="cRstH"></b><label><span data-t="cRstCode"></span><input id="cRstIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" maxlength="16" style="direction:ltr;text-align:center;letter-spacing:2px"></label><div class="cpins"><label><span data-t="cPinL"></span><input id="cRstP1" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label><label><span data-t="cPin2L"></span><input id="cRstP2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label></div><div class="cact"><button type="button" id="cRstGo" class="cbtn or" data-t="cRstGo"></button><button type="button" id="cRstX" class="cbtn gh" data-t="cCancel"></button></div></div>
     <div class="cact" id="cBk"><button type="button" id="cExp" class="cbtn gh" data-t="cExp"></button><label class="cbtn gh" style="display:flex;align-items:center;flex-direction:row"><input type="file" id="cImpF" accept="application/json,.json" hidden><span data-t="cImp"></span></label></div>
     <div class="lock" id="cLockT"></div>
   </div>
@@ -522,7 +527,7 @@ const T={
  cliP:['اكتب رقم تليفون العميل عشان تفتح ملفه وتشوف تطوره، أو اعمله ملف جديد. كل صيدلية ليها ملفاتها الخاصة بيها.','Enter a client’s phone number to open their file and see their progress, or create a new one. Each pharmacy keeps its own private files.'],
  cOpen:['افتح الملف','Open file'],cNewH:['مفيش ملف بالرقم ده. اعمل ملف جديد:','No file for this number. Create one:'],cNameL:['اسم العميل','Client name'],
  cConsent:['العميل موافق إن اسمه ورقمه وقياساته وحالته الصحية تتحفظ هنا عشان أتابع تطوره.','The client agrees that their name, number, scans and health answers are stored here so I can follow their progress.'],
- curNew:['عميل جديد','New client'],cCreate:['اعمل الملف','Create file'],cCancel:['إلغاء','Cancel'],cSave:['احفظ القياس الحالي في الملف','Save current scan to file'],cClose:['اقفل الملف','Close file'],
+ curNew:['عميل جديد','New client'],cForgot:['نسيت الـ PIN؟','Forgot the PIN?'],cRecH:['كود الاسترجاع بتاع العميل:','The client’s recovery code:'],cRecP:['اكتبه للعميل أو خليه يصوّره. لو نسي الـ PIN، يرجّع ملفه بالكود ده ويختار PIN جديد. الكود مش هيظهر تاني.','Write it down for the client or let them photograph it. If they forget the PIN, this code gets their file back with a new PIN. It will not be shown again.'],cRecCopy:['انسخ الكود','Copy code'],cRecOk:['تمام، اتكتب','Done, it is saved'],cRstH:['PIN جديد بكود الاسترجاع','New PIN with the recovery code'],cRstCode:['كود الاسترجاع (12 حرف ورقم)','Recovery code (12 letters and digits)'],cRstGo:['غيّر الـ PIN وافتح الملف','Change PIN and open file'],cNewCode:['كود استرجاع جديد','New recovery code'],cCreate:['اعمل الملف','Create file'],cCancel:['إلغاء','Cancel'],cSave:['احفظ القياس الحالي في الملف','Save current scan to file'],cClose:['اقفل الملف','Close file'],
  cDel:['امسح ملف العميل','Delete client file'],cDel2:['متأكد؟ دوس تاني للمسح النهائي','Sure? Tap again to delete for good'],
  cLockC:['ملفاتك محفوظة في حسابك انت بس على Claude، ومحدش غيرك يقدر يشوفها حتى لو شاركت اللينك.','Your files are saved in your own Claude account only; nobody else can see them, even if you share the link.'],
  cLockL:['ملفاتك محفوظة على الجهاز ده في المتصفح ده بس. نزّل نسخة احتياطية كل فترة عشان ما تضيعش لو اتمسح المتصفح.','Your files are saved only in this browser on this device. Download a backup now and then so nothing is lost if the browser is cleared.'],
@@ -830,9 +835,11 @@ function calc(d){
  else{o.kcal=o.tdee;o.wk=0;o.weeks=0}
  o.kcal=r10(o.kcal);
  let pk=d.rt?(o.mode==='cut'?2.0:1.8):(o.mode==='cut'?1.4:1.2);if(d.f.ckd)pk=0.8;
- o.pk=pk;o.p=pk*d.weight;
+ // with high body fat, protein is counted on the goal weight, not the current weight (actual weight overestimates needs)
+ o.hiFat=d.sex==='m'?o.pbf>=25:o.pbf>=32;o.pw=(o.hiFat&&o.target>0&&o.target<d.weight)?o.target:d.weight;
+ o.pk=pk;o.p=pk*o.pw;
  // On GLP-1 medicines: 1.2–1.6 g/kg (about 80–120 g/day) per the 2025 joint nutrition advisory
- if(o.glp&&!d.f.ckd){o.p=Math.min(120,Math.max(80,1.4*d.weight));o.pk=Math.round(o.p/d.weight*10)/10}o.fat=Math.max(0.25*o.kcal/9,0.6*d.weight);o.carb=(o.kcal-o.p*4-o.fat*9)/4;
+ if(o.glp&&!d.f.ckd){o.p=Math.min(120,Math.max(80,1.4*o.pw));o.pk=Math.round(o.p/o.pw*10)/10}o.fat=Math.max(0.25*o.kcal/9,0.6*o.pw);o.carb=(o.kcal-o.p*4-o.fat*9)/4;
  o.fiber=14*o.kcal/1000;o.meal=o.p/4;o.wMax=o.weeks*1.4;
  const now=new Date();o.d1=new Date(+now+o.weeks*7*864e5);o.d2=new Date(+now+o.wMax*7*864e5);
  o.age=Math.round((now-new Date(d.tdate))/864e5);
@@ -970,8 +977,22 @@ function render(){_render();try{renderBody()}catch(e){}try{updBar()}catch(e){}if
 function _render(){
  const d=read(),o=calc(d);window.__last={d,o};
  const g=G();
+ const bad=[],bf=new Set(),chk=(c,id,ar,en)=>{if(c){bad.push([ar,en]);id.split(' ').forEach(x=>bf.add(x))}};
+ if(d.weight>0){
+  chk(d.weight<30||d.weight>300,'weight',`الوزن ${d.weight} كجم`,`weight ${d.weight} kg`);
+  chk(d.height>0&&(d.height<120||d.height>230),'height',`الطول ${d.height} سم`,`height ${d.height} cm`);
+  chk(d.bfm>0&&d.bfm>=d.weight,'bfm weight',`الدهون (${d.bfm} كجم) أكبر من الوزن (${d.weight} كجم)`,`body fat (${d.bfm} kg) is more than the weight (${d.weight} kg)`);
+  chk(d.bfm>0&&d.bfm<d.weight&&(d.bfm/d.weight<0.03||d.bfm/d.weight>0.7),'bfm',`نسبة الدهون ${r1(d.bfm/d.weight*100)}%`,`body fat ${r1(d.bfm/d.weight*100)}%`);
+  chk(d.smm>0&&d.bfm>0&&d.bfm<d.weight&&d.smm>=d.weight-d.bfm,'smm',`العضل (${d.smm} كجم) أكبر من الوزن من غير دهون`,`muscle (${d.smm} kg) is more than the fat-free weight`);
+  chk(d.bmr>0&&(d.bmr<700||d.bmr>4000),'bmr',`الـ BMR ${d.bmr}`,`BMR ${d.bmr}`);
+  chk(d.age>100,'age',`السن ${d.age}`,`age ${d.age}`);
+  chk(d.bfm>0&&d.fatc<0&&-d.fatc>=d.bfm,'fatc',`Fat Control أكبر من كل الدهون`,`Fat Control is more than all the fat`);
+  chk(d.musc>15,'musc',`Muscle Control ${d.musc} كجم`,`Muscle Control ${d.musc} kg`);
+ }
+ document.querySelectorAll('.badf').forEach(e=>e.classList.remove('badf'));bf.forEach(id=>{const e=$(id);if(e)e.classList.add('badf')});
  const stop=d.f.preg?['الحمل والرضاعة محتاجين خطة أكل من الطبيب المتابع، مش عجز سعرات. الحاسبة مش هتطلع أرقام تخسيس في الحالة دي.','Pregnancy and breastfeeding need an eating plan from your doctor, not a calorie deficit, so the planner will not show weight-loss numbers.']
-  :d.f.minor?['الحاسبة دي معمولة للكبار (18 سنة وأكتر). أي خطة أكل أو وزن تحت 18 سنة لازم تبقى مع طبيب أطفال أو أخصائي تغذية.','This planner is for adults (18+). Any eating or weight plan under 18 should be made with a paediatrician or dietitian.']
+  :bad.length?[`الأرقام دي مش منطقية، فالحاسبة مش هتطلع خطة لحد ما تتصلح: ${bad.map(x=>x[0]).join('، ')}. راجع الخانات الحمرا تحت أو صوّر التقرير تاني.`,`These numbers are not possible, so no plan is shown until they are fixed: ${bad.map(x=>x[1]).join('; ')}. Check the red fields below or photograph the report again.`]
+  :(d.f.minor||(d.age>0&&d.age<18))?['الحاسبة دي معمولة للكبار (18 سنة وأكتر). أي خطة أكل أو وزن تحت 18 سنة لازم تبقى مع طبيب أطفال أو أخصائي تغذية.','This planner is for adults (18+). Any eating or weight plan under 18 should be made with a paediatrician or dietitian.']
   :d.f.ed?['مع اضطرابات الأكل، أرقام السعرات والأوزان ممكن تأذي أكتر ما تفيد. الأحسن تتكلم مع طبيب أو أخصائي متخصص، والحاسبة مش هتطلع أرقام في الحالة دي.','With an eating disorder, calorie and weight numbers can do more harm than good. Please talk to a doctor or a specialist; the planner will not show numbers here.']:null;
  window.__stop=stop?tr(stop):'';
  $('stop').style.display=stop?'block':'none';$('stop').textContent=window.__stop;
@@ -1019,10 +1040,11 @@ function _render(){
 
  // plan
  $('planSub').textContent=o.mode==='cut'?(L==='ar'?`عجز حوالي ${r10(o.def)} سعر في اليوم عن حرقك المتوقع (${r10(o.tdee)} kcal).`:`A deficit of about ${r10(o.def)} kcal a day below your expected burn (${r10(o.tdee)} kcal).`):o.mode==='gain'?(L==='ar'?`فائض 250 سعر عن حرقك المتوقع (${r10(o.tdee)} kcal).`:`A 250 kcal surplus over your expected burn (${r10(o.tdee)} kcal).`):(L==='ar'?`على قد حرقك المتوقع (${r10(o.tdee)} kcal).`:`Matched to your expected burn (${r10(o.tdee)} kcal).`);
- const M=[['Protein',COL.p,r0(o.p),`${o.pk} ${g}/kg · ${r0(kP)} kcal`],['Fat',COL.f,r0(o.fat),`${r0(kF/o.kcal*100)}% · ${r0(kF)} kcal`],['Carbohydrates',COL.c,r0(Math.max(o.carb,0)),`${r0(kC)} kcal`],['Fiber','#22c56f',r0(o.fiber),`14 ${g} / 1000 kcal`]];
+ const M=[['Protein',COL.p,r0(o.p),`${o.pk} ${g}/kg${o.pw!==d.weight?' × '+r0(o.pw):''} · ${r0(kP)} kcal`],['Fat',COL.f,r0(o.fat),`${r0(kF/o.kcal*100)}% · ${r0(kF)} kcal`],['Carbohydrates',COL.c,r0(Math.max(o.carb,0)),`${r0(kC)} kcal`],['Fiber','#22c56f',r0(o.fiber),`14 ${g} / 1000 kcal`]];
  $('macros').innerHTML=M.map(([n,c,v,s])=>`<div class="card m" style="--c:${c}"><div class="s">${n}</div><div class="v">${N(v)} ${g}</div><div class="s">${N(s)}</div></div>`).join('');
  $('facts').innerHTML=[[L==='ar'?'بروتين كل وجبة (4 وجبات)':'Protein per meal (4 meals)',r0(o.meal)+' '+g],['BMR',r0(o.bmr)+' kcal'],['TDEE',r10(o.tdee)+' kcal'],[L==='ar'?'المية':'Water',L==='ar'?'2.5–3 لتر':'2.5–3 L']].map(([a,b])=>`<div><span class="mut">${a}</span><b>${N(b)}</b></div>`).join('');
  const al=[];
+ if(o.pw!==d.weight)al.push([`البروتين اتحسب على الوزن المستهدف (${r0(o.pw)} كجم) مش وزنك الحالي، لأن نسبة الدهون عالية والحساب على الوزن الحالي بيطلّع بروتين أكتر من اللازم.`,`Protein is based on the goal weight (${r0(o.pw)} kg), not the current weight, because body fat is high and the current weight would overstate protein needs.`]);
  if(o.capped)al.push(['نسبة دهونك قليلة أصلاً، فالسرعة اتثبتت على 0.5% أسبوعياً عشان ما تخسرش عضل.','Your body fat is already low, so the rate is capped at 0.5% a week to protect muscle.']);
  if(o.floored)al.push(['العجز اتقفل عند حد أمان (مش أقل من الـ BMR)، فالمدة طولت شوية.','The deficit is capped at a safety floor (not below BMR), so it takes a little longer.']);
  if(o.carb<100)al.push(['الكاربوهيدرات طالعة قليلة؛ خفف السرعة أو زوّد النشاط بدل ما تقلل الأكل أكتر.','Carbs are low; slow the pace or move more rather than eating less.']);
@@ -1313,9 +1335,9 @@ function cloudDB(){
  const touch=(id,name,phone)=>{const a=rget().filter(x=>x.id!==id);a.unshift({id,name,phone,updatedAt:new Date().toISOString()});rset(a);fire()},drop=id=>{rset(rget().filter(x=>x.id!==id));fire()};
  const hdr=f=>({name:f.name,phone:f.phone,consent:true,consentAt:f.consentAt,createdAt:f.createdAt,updatedAt:f.updatedAt});
  const doc=p=>{const a=p.split('/'),id=a[1],sid=a[3];return {
-  get:async()=>{const j=await capi({op:'open',phone:id,pin:cloudPin});cloudFile=j.file;cloudId=id;touch(id,j.file.name,j.file.phone);return {exists:true,data:()=>hdr(j.file)}},
+  get:async()=>{const j=await capi({op:'open',phone:id,pin:cloudPin});if(j.recovery)window.__rc=j.recovery;cloudFile=j.file;cloudId=id;touch(id,j.file.name,j.file.phone);return {exists:true,data:()=>hdr(j.file)}},
   set:async d=>{if(sid){const j=await capi({op:'save',phone:id,pin:cloudPin,sid,scan:d});cloudFile=j.file;return}
-   const j=await capi({op:'create',phone:id,pin:cloudPin,name:d.name,consent:d.consent===true,phoneLabel:d.phone});cloudFile=j.file;cloudId=id;touch(id,d.name,d.phone)},
+   const j=await capi({op:'create',phone:id,pin:cloudPin,name:d.name,consent:d.consent===true,phoneLabel:d.phone});if(j.recovery)window.__rc=j.recovery;cloudFile=j.file;cloudId=id;touch(id,d.name,d.phone)},
   update:async()=>{},
   delete:async()=>{if(sid){const j=await capi({op:'delscan',phone:id,pin:cloudPin,sid});cloudFile=j.file;return}await capi({op:'delete',phone:id,pin:cloudPin});cloudFile=null;drop(id)}}};
  const col=p=>({orderBy:()=>col(p),limit:()=>col(p),doc:i=>doc(p+'/'+i),
@@ -1332,7 +1354,7 @@ function startCloud(){db=cloudDB();BASE='clients';MODE='cloud';$('cliSec').hidde
  const pp=document.querySelector('#cliSec p[data-t="cliP"]');if(pp)pp.dataset.t='cliPO';const cs=document.querySelector('#cNew [data-t="cConsent"]');if(cs)cs.dataset.t='cConsentO';
  document.querySelectorAll('#cliSec [data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('cLockT').textContent=t('cLockO');subRecent();if(window.updNav)updNav()}
 const cmsg=(m,e)=>{$('cMsg').textContent=m||'';$('cMsg').className=e?'e':'';const a=$('cMsgAct');if(a)a.hidden=true};
-const cErr=e=>{cErr0(e);if(e&&e.code==='bad_pin'&&MODE==='cloud')$('cMsgAct').hidden=false};
+const cErr=e=>{cErr0(e);if(e&&(e.code==='bad_pin'||e.code==='locked')&&MODE==='cloud'){$('cMsgAct').hidden=false;$('cRegHint').hidden=e.code==='locked'}};
 const cErr0=e=>cmsg(e&&e.code==='bad_pin'?(L==='ar'?`يا الـ PIN غلط، يا الرقم ده ملوش ملف لسه.${e.left?' فاضل '+e.left+' محاولات قبل ما الملف يتقفل.':''}`:`Either the PIN is wrong or this number has no file yet.${e.left?' '+e.left+' tries left before the file locks.':''}`):
  e&&e.code==='locked'?(L==='ar'?`الملف اتقفل ${e.retry||15} دقيقة بسبب PIN غلط أكتر من مرة.`:`The file is locked for ${e.retry||15} minutes after several wrong PINs.`):
  e&&e.code==='exists'?(L==='ar'?'الرقم ده عليه ملف بالفعل. افتحه بالـ PIN بتاعه.':'This number already has a file. Open it with its PIN.'):
@@ -1362,7 +1384,21 @@ function resetForm(){
  $('upImg').hidden=true;$('upImg').removeAttribute('src');$('upChips').innerHTML='';setS('idle','');$('upBtnT').textContent=t('upB');
  render();
 }
-function closeClient(){cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();resetForm();updBar()}
+function showRec(){const c=window.__rc;window.__rc=null;if(!c)return;$('cRecCode').textContent=c;$('cRec').hidden=false;$('cRec').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function hideRec(){$('cRec').hidden=true;$('cRecCode').textContent=''}
+function showRst(){const id=pid($('cPhone').value);if(id.length!==8){cmsg(L==='ar'?'اكتب رقم الموبايل 8 أرقام الأول.':'Enter the 8-digit mobile number first.',1);return}
+ $('cNew').hidden=true;$('cMsgAct').hidden=true;$('cRst').hidden=false;$('cRstIn').value='';$('cRstP1').value='';$('cRstP2').value='';$('cRstIn').focus();
+ cmsg(L==='ar'?`استرجاع ملف الرقم ${id}: اكتب كود الاسترجاع اللي اتدّى للعميل وقت التسجيل.`:`Recovering the file for ${id}: enter the recovery code given at registration.`)}
+async function doRst(){const ar=L==='ar',id=pid($('cPhone').value),code=$('cRstIn').value,a=$('cRstP1').value.trim(),b=$('cRstP2').value.trim();
+ if(code.toUpperCase().replace(/[^A-Z0-9]/g,'').length!==12){cmsg(ar?'كود الاسترجاع 12 حرف ورقم.':'The recovery code has 12 letters and digits.',1);return}
+ if(!/^\d{6}$/.test(a)){cmsg(ar?'اختار PIN من 6 أرقام.':'Choose a 6-digit PIN.',1);return}
+ if(a!==b){cmsg(ar?'الـ PIN مش زي بعض في الخانتين.':'The two PINs do not match.',1);return}
+ if(/^(\d)\1{5}$/.test(a)||'0123456789'.includes(a)||'9876543210'.includes(a)){cmsg(ar?'اختار PIN أصعب من كده (مش 111111 ولا 123456).':'Choose a harder PIN (not 111111 or 123456).',1);return}
+ try{await capi({op:'reset',phone:id,pin:a,code});$('cRst').hidden=true;$('cPin').value=a;await openClient(id);if(cur)cmsg(ar?'اتغيّر الـ PIN ✓ واتفتح الملف. الكود القديم لسه شغال.':'PIN changed ✓ and the file is open. The recovery code still works.')}
+ catch(e){if(e&&e.code==='bad_code')cmsg(ar?'كود الاسترجاع غلط، أو الرقم ده ملوش ملف.':'The recovery code is wrong, or this number has no file.',1);else cErr(e)}}
+async function newCode(){const ar=L==='ar';if(!cur||MODE!=='cloud')return;
+ try{const j=await capi({op:'newcode',phone:cur.id,pin:cloudPin});window.__rc=j.recovery;showRec();cmsg(ar?'اتعمل كود استرجاع جديد، والقديم بطّل يشتغل.':'A new recovery code was made; the old one no longer works.')}catch(e){cErr(e)}}
+function closeClient(){hideRec();$('cRst').hidden=true;cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();resetForm();updBar()}
 function updBar(){const b=$('curBar');if(!b)return;const ar=L==='ar';
  if(cur){b.hidden=false;$('curBarT').innerHTML=`${ar?'ملف مفتوح:':'Open file:'} <b>${esc(cur.name||'')}</b> <span class="mut">⁦${esc(String(cur.phone||cur.id))}⁩</span>`}
  else b.hidden=true}
@@ -1374,7 +1410,7 @@ async function openClient(raw){
   if(!pin){if(oldLocal()['clients/'+id])return showNew(id);cmsg(ar?'اكتب الـ PIN بتاع العميل، ولو أول مرة دوس «تسجيل جديد».':'Enter the client’s PIN, or tap “New registration” if this is the first time.',1);$('cPin').focus();return}
   if(!/^\d{6}$/.test(pin)){cmsg(ar?'الـ PIN لازم يكون 6 أرقام.':'The PIN must be 6 digits.',1);return}
   cloudPin=pin;cmsg(ar?'بفتح الملف…':'Opening file…');
-  try{const sn=await db.doc(BASE+'/'+id).get();cur={id,...sn.data()};$('cNew').hidden=true;$('cPin').value='';await loadScans(true);cmsg('')}catch(e){cloudPin='';cErr(e)}
+  try{const sn=await db.doc(BASE+'/'+id).get();cur={id,...sn.data()};$('cNew').hidden=true;$('cRst').hidden=true;$('cPin').value='';await loadScans(true);cmsg('');if(window.__rc){showRec();cmsg(ar?'الملف ده اتعمله كود استرجاع لأول مرة: ادّيه للعميل.':'This file just got its first recovery code: give it to the client.')}}catch(e){cloudPin='';cErr(e)}
   return}
  cmsg(L==='ar'?'بفتح الملف…':'Opening file…');
  try{
@@ -1385,7 +1421,7 @@ async function openClient(raw){
 }
 async function loadScans(apply){
  const q=await db.collection(BASE+'/'+cur.id+'/scans').get();
- scans=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tdate).localeCompare(String(b.tdate)));
+ scans=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.tdate).localeCompare(String(b.tdate))||String(a.savedAt||'').localeCompare(String(b.savedAt||'')));
  renderFile();
  if(apply&&scans.length)applyScan(scans[scans.length-1]);
  else if(apply){$('name').value=cur.name||'';render()}
@@ -1407,7 +1443,7 @@ function spark(vals,col){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${col}"/>`).join('')}</svg>`;
 }
 function renderFile(){
- updBar();if(!cur){$('cFile').hidden=true;return}
+ updBar();$('cNewCode').hidden=MODE!=='cloud';if(!cur){$('cFile').hidden=true;return}
  const ar=L==='ar';$('cFile').hidden=false;
  $('cName').textContent=cur.name||'';
  const last=scans[scans.length-1];
@@ -1436,7 +1472,7 @@ async function createClient(){
   let moved=0;if(MODE==='cloud'){const m=oldLocal(),pre='clients/'+id+'/scans/';for(const k of Object.keys(m).filter(k=>k.startsWith(pre))){await db.doc(BASE+'/'+id+'/scans/'+k.slice(pre.length)).set(m[k]);moved++}
    if(m['clients/'+id]){Object.keys(m).filter(k=>k==='clients/'+id||k.startsWith(pre)).forEach(k=>delete m[k]);try{localStorage.setItem('inbodyClientsDB',JSON.stringify(m))}catch(e){}}
    if(moved)await loadScans(true)}
-  renderFile();render();cmsg(moved?(ar?`اتعمل الملف أونلاين ✓ واتنقل ${moved} قياس من الجهاز.`:`File created online ✓ ${moved} scans moved from this device.`):(ar?'اتعمل الملف ✓ ارفع الـ InBody واحفظ القياس.':'File created ✓ Upload the InBody and save the scan.'))}catch(e){cErr(e)}
+  renderFile();render();if(MODE==='cloud')showRec();cmsg(moved?(ar?`اتعمل الملف أونلاين ✓ واتنقل ${moved} قياس من الجهاز.`:`File created online ✓ ${moved} scans moved from this device.`):(ar?'اتعمل الملف ✓ ارفع الـ InBody واحفظ القياس.':'File created ✓ Upload the InBody and save the scan.'))}catch(e){cErr(e)}
 }
 async function saveScan(){
  const ar=L==='ar';if(!cur)return;
@@ -1446,7 +1482,8 @@ async function saveScan(){
  if(delArm==='mism')delArm=null;window.__mism=null;
  const inputs={};FIELDS.forEach(([,id])=>inputs[id]=$(id).value);
  const td=d.tdate||new Date().toISOString().slice(0,10);
- const sid=td.replace(/[^0-9-]/g,'')||('s'+Date.now());
+ let hh=0;for(const ch of [d.weight,d.smm,d.bfm,d.bmr].join('|'))hh=(hh*31+ch.charCodeAt(0))>>>0;
+ const sid=(td.replace(/[^0-9-]/g,'')||'s')+'-'+hh.toString(36).slice(0,5);
  $('cSave').disabled=true;
  try{
   await db.doc(BASE+'/'+cur.id+'/scans/'+sid).set({tdate:td,savedAt:new Date().toISOString(),inputs,flags:d.f,plan:{kcal:o.kcal,p:r0(o.p),fat:r0(o.fat),carb:r0(Math.max(o.carb,0)),target:r1(o.target)},seg:SEG||null});
@@ -1465,6 +1502,9 @@ async function deleteClient(){
  try{if(MODE!=='cloud')for(const x of scans)await db.doc(BASE+'/'+cur.id+'/scans/'+x.id).delete();await db.doc(BASE+'/'+cur.id).delete();cloudPin='';cur=null;scans=[];renderFile();cmsg(ar?`اتمسح ملف ${nm}.`:`${nm}'s file was deleted.`)}catch(e){cErr(e)}
 }
 $('cOpen').addEventListener('click',()=>openClient($('cPhone').value));
+$('cForgot').addEventListener('click',showRst);$('cRstGo').addEventListener('click',doRst);$('cRstX').addEventListener('click',()=>{$('cRst').hidden=true;cmsg('')});
+$('cRecOk').addEventListener('click',hideRec);$('cNewCode').addEventListener('click',newCode);
+$('cRecCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cRecCode').textContent);cmsg(L==='ar'?'اتنسخ الكود ✓':'Code copied ✓')}catch(e){cmsg(L==='ar'?'انسخه بإيدك من فوق.':'Copy it by hand from above.',1)}});
 $('cReg').addEventListener('click',regNew);$('cRegHint').addEventListener('click',regNew);
 $('cPhone').addEventListener('keydown',e=>{if(e.key==='Enter')openClient($('cPhone').value)});
 $('cRecent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(cur&&cur.id!==b.dataset.id)closeClient();const c=recent.find(x=>x.id===b.dataset.id);$('cPhone').value=c&&c.phone||b.dataset.id;
