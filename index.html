@@ -151,6 +151,7 @@ svg{direction:ltr}
   <div id="stop"></div>
 </section></header>
 <nav class="snav" id="snav" aria-label="Sections"></nav>
+<div id="curBar" hidden><span id="curBarT"></span><button type="button" id="curNew" data-t="curNew"></button></div>
 
 <style>
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
@@ -227,7 +228,7 @@ input[type=number]{direction:ltr;text-align:start}
   <h2 data-t="cliH"></h2>
   <p class="mut" data-t="cliP"></p>
   <div class="card cli">
-    <div class="cs"><input id="cPhone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="5xxxxxxx"><input id="cPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="PIN" hidden><button type="button" id="cOpen" class="cbtn" data-t="cOpen"></button></div>
+    <div class="cs"><input id="cPhone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="5xxxxxxx"><input id="cPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="PIN" hidden><button type="button" id="cOpen" class="cbtn" data-t="cOpen"></button><button type="button" id="cReg" class="cbtn or" data-t="cReg" hidden></button></div>
     <div id="cRecent" class="crec"></div>
     <div id="cNew" class="cnew" hidden>
       <b data-t="cNewH"></b>
@@ -243,11 +244,35 @@ input[type=number]{direction:ltr;text-align:start}
       <div style="margin-top:12px"><button type="button" id="cDel" class="cbtn gh" data-t="cDel"></button></div>
     </div>
     <div id="cMsg" role="status"></div>
+    <div id="cMsgAct" class="cact" hidden><button type="button" id="cRegHint" class="cbtn or" data-t="cRegHint"></button></div>
     <div class="cact" id="cBk"><button type="button" id="cExp" class="cbtn gh" data-t="cExp"></button><label class="cbtn gh" style="display:flex;align-items:center;flex-direction:row"><input type="file" id="cImpF" accept="application/json,.json" hidden><span data-t="cImp"></span></label></div>
     <div class="lock" id="cLockT"></div>
   </div>
 </section>
 
+
+<style>
+.bodyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.bfig{text-align:center}
+.bfig h3{margin:0 0 4px}
+.bfig svg{width:100%;max-width:300px;height:auto;display:block;margin:6px auto 0;direction:ltr}
+.bfig svg text{font-family:Alexandria,sans-serif;paint-order:stroke;stroke:var(--card,#fffdf9);stroke-width:4px;stroke-linejoin:round}
+.blg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:13px;color:var(--mut);margin-top:6px}
+.blg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
+.bnote{margin:10px 0 0;padding:0;list-style:none;text-align:start;font-size:14px}
+.bnote li{padding:7px 10px;border-radius:10px;background:var(--bg);margin-top:6px}
+.bnote li b{font-weight:800}
+#bodyEmpty{text-align:center}
+</style>
+<section id="bodySec">
+  <h2 data-t="bodyH"></h2>
+  <p class="mut" data-t="bodyP"></p>
+  <div class="card" id="bodyEmpty"><p class="mut" data-t="bodyEmpty" style="margin:0"></p></div>
+  <div class="bodyg" id="bodyG" hidden>
+    <div class="card bfig"><h3 data-t="bodyMus"></h3><div id="figM"></div><div class="blg" id="lgM"></div><ul class="bnote" id="ntM"></ul></div>
+    <div class="card bfig"><h3 data-t="bodyFat"></h3><div id="figF"></div><div class="blg" id="lgF"></div><ul class="bnote" id="ntF"></ul></div>
+  </div>
+</section>
 <section id="dataSec">
   <h2 data-t="dataH"></h2>
   <p class="mut" data-t="sampleNote"></p>
@@ -408,6 +433,9 @@ html{scroll-padding-top:74px}
 .scan[data-s=idle] .stp li:nth-child(1),.scan[data-s=err] .stp li:nth-child(1),.scan[data-s=busy] .stp li:nth-child(2),.scan[data-s=done] .stp li:nth-child(3){color:var(--ink);background:var(--tl)}
 .scan[data-s=idle] .stp li:nth-child(1) span,.scan[data-s=err] .stp li:nth-child(1) span,.scan[data-s=busy] .stp li:nth-child(2) span,.scan[data-s=done] .stp li:nth-child(3) span{color:#fff}
 .scan[data-s=busy] .stp li:nth-child(1) span,.scan[data-s=done] .stp li:nth-child(-n+2) span{color:#fff}
+#curBar{position:sticky;top:52px;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px auto 0;max-width:min(1100px,calc(100% - 24px));padding:8px 10px 8px 14px;border-radius:14px;background:rgba(255,250,242,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(18,168,156,.35);box-shadow:0 6px 18px rgba(60,40,20,.08);font-size:14px}
+#curBar[hidden]{display:none}#curBarT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#curBarT b{color:#0B2440}
+#curNew{flex:none;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#f07a3a;color:#fff;cursor:pointer}
 #upMsg{color:var(--teal)}.scan[data-s=err] #upMsg{color:var(--red)}
 .chips span{color:light-dark(#1f5a35,#dfffee);background:rgba(58,167,96,.12)}.chips span.miss{color:light-dark(#7a5a10,#ffe7a8)}
 .panel{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:0 10px 26px rgba(70,50,25,.08)}
@@ -494,13 +522,14 @@ const T={
  cliP:['اكتب رقم تليفون العميل عشان تفتح ملفه وتشوف تطوره، أو اعمله ملف جديد. كل صيدلية ليها ملفاتها الخاصة بيها.','Enter a client’s phone number to open their file and see their progress, or create a new one. Each pharmacy keeps its own private files.'],
  cOpen:['افتح الملف','Open file'],cNewH:['مفيش ملف بالرقم ده. اعمل ملف جديد:','No file for this number. Create one:'],cNameL:['اسم العميل','Client name'],
  cConsent:['العميل موافق إن اسمه ورقمه وقياساته وحالته الصحية تتحفظ هنا عشان أتابع تطوره.','The client agrees that their name, number, scans and health answers are stored here so I can follow their progress.'],
- cCreate:['اعمل الملف','Create file'],cCancel:['إلغاء','Cancel'],cSave:['احفظ القياس الحالي في الملف','Save current scan to file'],cClose:['اقفل الملف','Close file'],
+ curNew:['عميل جديد','New client'],cCreate:['اعمل الملف','Create file'],cCancel:['إلغاء','Cancel'],cSave:['احفظ القياس الحالي في الملف','Save current scan to file'],cClose:['اقفل الملف','Close file'],
  cDel:['امسح ملف العميل','Delete client file'],cDel2:['متأكد؟ دوس تاني للمسح النهائي','Sure? Tap again to delete for good'],
  cLockC:['ملفاتك محفوظة في حسابك انت بس على Claude، ومحدش غيرك يقدر يشوفها حتى لو شاركت اللينك.','Your files are saved in your own Claude account only; nobody else can see them, even if you share the link.'],
  cLockL:['ملفاتك محفوظة على الجهاز ده في المتصفح ده بس. نزّل نسخة احتياطية كل فترة عشان ما تضيعش لو اتمسح المتصفح.','Your files are saved only in this browser on this device. Download a backup now and then so nothing is lost if the browser is cleared.'],
  cNoWrite:['الحفظ في Claude محتاج إن صاحب الأبلكيشن يضيفك من قايمة المشاركة بصلاحية تسمح بالتعديل، أو استخدم نسخة الـ HTML.','Saving in Claude needs the app owner to add you from the share menu with a level that can edit, or use the HTML version.'],
  cExp:['نزّل نسخة احتياطية','Download backup'],
- cliPO:['اكتب رقم العميل والـ PIN بتاعه عشان تفتح ملفه من أي جهاز، والعميل نفسه يقدر يفتح ملفه من موبايله بنفس الطريقة. لو عميل جديد: اكتب رقمه وسيب الـ PIN فاضي ودوس «افتح الملف».','Enter the client’s number and PIN to open their file from any device; the client can open it from their own phone the same way. New client: enter the number, leave the PIN empty and tap “Open file”.'],
+ cliPO:['اكتب رقم العميل والـ PIN بتاعه ودوس «افتح الملف»، من أي جهاز، والعميل نفسه يقدر يفتح ملفه من موبايله بنفس الطريقة. أول مرة؟ دوس «تسجيل جديد».','Enter the client’s number and PIN and tap “Open file”, on any device; the client can open their own file the same way. First time? Tap “New registration”.'],
+ cReg:['تسجيل جديد','New registration'],cRegHint:['معندكش ملف؟ سجّل جديد بالرقم ده','No file yet? Register this number'],
  cConsentO:['العميل موافق إن اسمه ورقمه وقياساته وحالته الصحية تتحفظ أونلاين بشكل مشفّر عشان نتابع تطوره، وإنه يقدر يمسح ملفه في أي وقت.','The client agrees that their name, number, scans and health answers are stored online, encrypted, so we can follow their progress, and that they can delete the file at any time.'],
  cPinL:['PIN من 6 أرقام يختاره العميل','6-digit PIN chosen by the client'],cPin2L:['اكتب الـ PIN تاني','Repeat the PIN'],
  cPinNote:['الملف بيتشفّر بالـ PIN ده ومحدش يقدر يفتحه من غيره، حتى إحنا. لو العميل نسيه مفيش طريقة نرجّعه، فخليه يحفظه.','The file is encrypted with this PIN and nobody can open it without it, not even us. If the client forgets it there is no way to recover it, so ask them to keep it safe.'],
@@ -518,6 +547,10 @@ const T={
  planH:['خطتك اليومية','Your daily plan'],
  howH:['إزاي الأرقام اتحسبت؟','How were these numbers calculated?'],
  mealsH:['وجبات على قد الـ macros بتوعك','Meals that fit your macros'],
+ bodyH:['شكل جسمك: العضل والدهون','Your body: muscle and fat'],
+ bodyP:['من جدول Segmental Analysis في الإنبدي: كل جزء متلوّن حسب تقييم الجهاز، فتعرف فين الزيادة وفين النقص.','From the InBody Segmental Analysis: each part is coloured by the device’s own rating, so you can see where there is too much or too little.'],
+ bodyEmpty:['ارفع تقرير InBody فيه جدول Segmental Lean وSegmental Fat عشان الشكلين يظهروا هنا.','Upload an InBody sheet with the Segmental Lean and Segmental Fat sections to see both figures here.'],
+ bodyMus:['العضلات','Muscle'],bodyFat:['الدهون','Fat'],
  foodSrc:['مصادر قيم الأكل: USDA FoodData Central (SR Legacy)، وجداول التغذية البريطانية CoFID للضاني والحلوم والرومي، وملصق منتج Baladna للّبنة. القيم لكل 100 جم بعد الطبخ، وممكن تختلف شوية حسب الماركة وطريقة الطبخ.','Food values from USDA FoodData Central (SR Legacy), the UK CoFID tables for lamb, halloumi and turkey, and the Baladna product label for labneh. Values are per 100 g as eaten and can vary a little by brand and cooking method.'],
  mealsP:['الكميات بتتحسب لوحدها عشان كل وجبة تجيب نصيبها من البروتين والكارب والدهون. دوس «بدّل» لاختيار تاني. الأوزان بعد الطبخ (الشوفان ناشف)، والقيم تقريبية من USDA FoodData Central.','Portions are solved so each meal delivers its share of protein, carbs and fat. Tap “Swap” for another option. Weights are cooked (oats dry); values are approximate, from USDA FoodData Central.'],
  swap:['بدّل','Swap'],
@@ -568,6 +601,7 @@ const FIELDS=[
  ['gHist','fs','n','',['SMM (كجم)','SMM (kg)']],
  ['gHist','fp','n','',['PBF (%)','PBF (%)']],
  ['gLife','act','sel','1.55',['مستوى النشاط','Activity level'],[['1.2',['مكتبي، من غير رياضة','Desk job, no exercise']],['1.375',['خفيف: 1–3 أيام في الأسبوع','Light: 1–3 days/week']],['1.55',['متوسط: 3–5 أيام','Moderate: 3–5 days']],['1.725',['عالي: 6–7 أيام','High: 6–7 days']],['1.9',['رياضي جداً أو شغل بدني تقيل','Athlete or heavy manual work']]]],
+ ['gLife','glp','sel','0',['بياخد إبر تخسيس؟','On weight-loss injections?'],[['0',['لأ','No']],['sema',['Ozempic / Wegovy (Semaglutide)','Ozempic / Wegovy (semaglutide)']],['tirz',['Mounjaro (Tirzepatide)','Mounjaro (tirzepatide)']]]],
  ['gLife','rt','sel','1',['تمارين مقاومة (حديد)؟','Resistance training?'],[['1',['أيوه، بانتظام','Yes, regularly']],['0',['لأ','No']]]],
  ['gLife','pace','sel','0.5',['سرعة النزول','Rate of loss'],[['0.5',['هادية: 0.5% من الوزن أسبوعياً','Steady: 0.5% of body weight/week']],['0.75',['متوسطة: 0.75%','Moderate: 0.75%']],['1',['أسرع: 1%','Faster: 1%']]]]
 ];
@@ -584,6 +618,11 @@ const FLAGS=[
 ];
 
 const SRC={
+ glpAdv:['Mozaffarian et al. Nutritional priorities to support GLP-1 therapy for obesity: joint Advisory (ACLM, ASN, OMA, TOS), 2025','https://pmc.ncbi.nlm.nih.gov/articles/PMC12304835/'],
+ surm:['Look et al. Body composition changes with tirzepatide in SURMOUNT-1 (2025)','https://pmc.ncbi.nlm.nih.gov/articles/PMC11965027/'],
+ step1:['Wilding et al. Impact of semaglutide on body composition: STEP 1 exploratory analysis','https://pmc.ncbi.nlm.nih.gov/articles/PMC8089287/'],
+ mjLbl:['Mounjaro (tirzepatide) prescribing information, DailyMed','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4edc99a-ecdb-4a68-bcb4-69fbba2190e8'],
+ mjOC:['Lilly Medical: tirzepatide and oral contraceptives','https://medical.lilly.com/us/products/answers/can-mounjaro-tirzepatide-be-used-with-oral-contraceptives-or-hormone-replacement-therapy-200617'],
  issnP:['Jäger et al. ISSN Position Stand: Protein and Exercise (2017)','https://pubmed.ncbi.nlm.nih.gov/28642676/'],
  helms:['Helms et al. Evidence-based recommendations for natural bodybuilding contest preparation (2014)','https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/'],
  issnC:['Kreider et al. ISSN Position Stand: Creatine Supplementation (2017)','https://pubmed.ncbi.nlm.nih.gov/28615996/'],
@@ -772,7 +811,7 @@ function saveState(){try{const s={};document.querySelectorAll('[data-f]').forEac
 
 function read(){
  const d={};FIELDS.forEach(([,id,ty])=>{const v=$(id).value;d[id]=(ty==='n'||id==='act'||id==='pace'||id==='rt')?parseFloat(v)||0:v});
- d.f={};FLAGS.forEach(([k])=>d.f[k]=$('f_'+k).checked);return d;
+ d.f={};FLAGS.forEach(([k])=>d.f[k]=$('f_'+k).checked);d.f.glp=d.glp&&d.glp!=='0'?d.glp:'';d.f.sex=d.sex;return d;
 }
 
 function calc(d){
@@ -783,7 +822,7 @@ function calc(d){
  o.mode=d.fatc<=-0.3?'cut':(d.musc>=0.3?'gain':'keep');
  o.lean=d.sex==='m'?o.pbf<15:o.pbf<23;
  let pace=d.pace;o.capped=false;if(o.mode==='cut'&&o.lean&&pace>0.5){pace=0.5;o.capped=true}o.pace=pace;
- o.floor=Math.max(o.bmr,d.sex==='m'?1500:1200);o.floored=false;
+ o.glp=d.f.glp;o.floor=Math.max(o.bmr,d.sex==='m'?(o.glp?1800:1500):1200);o.floored=false;
  if(o.mode==='cut'){o.wk=pace/100*d.weight;o.def=o.wk*7700/7;o.kcal=o.tdee-o.def;
   if(o.kcal<o.floor){o.kcal=o.floor;o.def=o.tdee-o.kcal;o.wk=o.def*7/7700;o.floored=true}
   o.weeks=o.wk>0?(-d.fatc)/o.wk:0}
@@ -791,7 +830,9 @@ function calc(d){
  else{o.kcal=o.tdee;o.wk=0;o.weeks=0}
  o.kcal=r10(o.kcal);
  let pk=d.rt?(o.mode==='cut'?2.0:1.8):(o.mode==='cut'?1.4:1.2);if(d.f.ckd)pk=0.8;
- o.pk=pk;o.p=pk*d.weight;o.fat=Math.max(0.25*o.kcal/9,0.6*d.weight);o.carb=(o.kcal-o.p*4-o.fat*9)/4;
+ o.pk=pk;o.p=pk*d.weight;
+ // On GLP-1 medicines: 1.2–1.6 g/kg (about 80–120 g/day) per the 2025 joint nutrition advisory
+ if(o.glp&&!d.f.ckd){o.p=Math.min(120,Math.max(80,1.4*d.weight));o.pk=Math.round(o.p/d.weight*10)/10}o.fat=Math.max(0.25*o.kcal/9,0.6*d.weight);o.carb=(o.kcal-o.p*4-o.fat*9)/4;
  o.fiber=14*o.kcal/1000;o.meal=o.p/4;o.wMax=o.weeks*1.4;
  const now=new Date();o.d1=new Date(+now+o.weeks*7*864e5);o.d2=new Date(+now+o.wMax*7*864e5);
  o.age=Math.round((now-new Date(d.tdate))/864e5);
@@ -860,6 +901,63 @@ function hex(col,txt,lock){
  return `<div class="gl${lock?' lock':''}" style="--c:${col}"><em${txt.length>5?' class="sm"':''}>${txt}</em></div>`;
 }
 
+
+/* ---------- body figures (segmental) ---------- */
+let SEG=null;
+const SEGK=['left_arm','right_arm','trunk','left_leg','right_leg'];
+function segClean(lean,fat){
+ const one=(o,kind)=>{if(!o||typeof o!=='object')return null;const r={};let n=0;
+  SEGK.forEach(k=>{const v=o[k];if(!v)return;const kg=+v.kg,pct=+v.pct;let ev=String(v.eval||'').toLowerCase();
+   if(!['under','normal','over'].includes(ev)){if(!(pct>0))return;ev=kind==='lean'?(pct<90?'under':pct>110?'over':'normal'):(pct<80?'under':pct>160?'over':'normal')}
+   r[k]={kg:kg>0?kg:null,pct:pct>0?pct:null,eval:ev};n++});return n>=3?r:null};
+ const L=one(lean,'lean'),F=one(fat,'fat');return L||F?{lean:L,fat:F}:null}
+const SEGN={left_arm:['الدراع الشمال','left arm'],right_arm:['الدراع اليمين','right arm'],trunk:['الجذع','trunk'],left_leg:['الرجل الشمال','left leg'],right_leg:['الرجل اليمين','right leg'],belly:['البطن','belly']};
+const SEGC={lean:{under:'#f07a3a',normal:'#12a89c',over:'#3aa760'},fat:{under:'#4d8fdc',normal:'#12a89c',over:'#d9503f'}};
+const SEGW={lean:{under:['ناقص','low'],normal:['طبيعي','normal'],over:['أعلى من الطبيعي','above normal']},fat:{under:['أقل من الطبيعي','below normal'],normal:['طبيعي','normal'],over:['زيادة','too much']}};
+function bodySVG(kind,data,belly){
+ const C=SEGC[kind],col=k=>data&&data[k]?C[data[k].eval]:'#d8cfc2',ar=L==='ar';
+ const lab=(k,x,y,anc)=>{const v=data&&data[k];if(!v)return '';const arr=v.eval==='over'?'▲':v.eval==='under'?'▼':'';
+  return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="12" font-weight="800" fill="${C[v.eval]}">${arr} ${v.kg!=null?v.kg+' kg':''}</text><text x="${x}" y="${y+15}" text-anchor="${anc}" font-size="11" fill="#7a6c5d">${v.pct!=null?v.pct+'%':''}</text>`};
+ let bz='';if(kind==='fat'&&belly){bz=`<ellipse cx="110" cy="138" rx="26" ry="22" fill="${belly.c}" opacity=".9" stroke="#fffdf9" stroke-width="3"/><text x="110" y="142" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" style="stroke:none">${ar?'البطن':'Belly'}</text>`}
+ return `<svg viewBox="0 0 220 300" role="img" aria-label="${kind}">
+ <text x="10" y="14" font-size="11" fill="#7a6c5d">${ar?'شمال':'Left'}</text><text x="210" y="14" text-anchor="end" font-size="11" fill="#7a6c5d">${ar?'يمين':'Right'}</text>
+ <circle cx="110" cy="34" r="20" fill="#e9e0d3"/>
+ <line x1="82" y1="72" x2="52" y2="160" stroke="${col('left_arm')}" stroke-width="22" stroke-linecap="round"/>
+ <line x1="138" y1="72" x2="168" y2="160" stroke="${col('right_arm')}" stroke-width="22" stroke-linecap="round"/>
+ <line x1="98" y1="176" x2="90" y2="282" stroke="${col('left_leg')}" stroke-width="26" stroke-linecap="round"/>
+ <line x1="122" y1="176" x2="130" y2="282" stroke="${col('right_leg')}" stroke-width="26" stroke-linecap="round"/>
+ <rect x="78" y="60" width="64" height="124" rx="26" fill="${col('trunk')}"/>
+ ${bz}
+ ${lab('left_arm',30,190,'middle')}${lab('right_arm',190,190,'middle')}
+ ${lab('trunk',110,kind==='fat'&&belly?92:118,'middle')}
+ ${lab('left_leg',52,250,'middle')}${lab('right_leg',168,250,'middle')}
+ </svg>`}
+function renderBody(){
+ const ar=L==='ar',has=SEG&&(SEG.lean||SEG.fat);$('bodyEmpty').hidden=!!has;$('bodyG').hidden=!has;if(!has)return;
+ const d=window.__last&&window.__last.d||{};
+ // belly: visceral fat level and waist-hip ratio
+ let belly=null;const vfl=+d.vfl,whr=+d.whr,cut=d.sex==='f'?0.85:0.90;
+ if(vfl>0||whr>0){const hi=(vfl>=10)||(whr>cut),ok=(vfl>0?vfl<10:true)&&(whr>0?whr<=cut:true);belly={c:hi?SEGC.fat.over:SEGC.fat.normal,hi,vfl,whr,cut}}
+ const lg=kind=>['under','normal','over'].map(e=>`<span><i style="background:${SEGC[kind][e]}"></i>${tr(SEGW[kind][e])}</span>`).join('');
+ const notes=(kind,data)=>{if(!data)return `<li>${ar?'الجزء ده مش متقري من الورقة.':'This part was not read from the sheet.'}</li>`;
+  const hi=SEGK.filter(k=>data[k]&&data[k].eval==='over'),lo=SEGK.filter(k=>data[k]&&data[k].eval==='under'),nm=k=>tr(SEGN[k]);let h='';
+  if(kind==='lean'){
+   if(lo.length)h+=`<li style="border-inline-start:4px solid ${SEGC.lean.under}"><b>${ar?'ناقص':'Low'}:</b> ${lo.map(nm).join(ar?'، ':', ')}. ${ar?'ركّز على تمارين مقاومة للجزء ده، ومعاها البروتين اللي في خطتك.':'Focus resistance training on this part, with the protein in your plan.'}</li>`;
+   if(hi.length)h+=`<li style="border-inline-start:4px solid ${SEGC.lean.over}"><b>${ar?'أعلى من الطبيعي':'Above normal'}:</b> ${hi.map(nm).join(ar?'، ':', ')} ${ar?'— ده كويس.':'— that is good.'}</li>`;
+   const a=data.left_arm,b=data.right_arm,c=data.left_leg,e=data.right_leg;
+   if(a&&b&&a.pct&&b.pct&&Math.abs(a.pct-b.pct)>=10)h+=`<li>${ar?'في فرق واضح بين الدراعين، اشتغل على الناحية الأضعف.':'There is a clear gap between the arms; train the weaker side.'}</li>`;
+   if(c&&e&&c.pct&&e.pct&&Math.abs(c.pct-e.pct)>=10)h+=`<li>${ar?'في فرق واضح بين الرجلين، اشتغل على الناحية الأضعف.':'There is a clear gap between the legs; train the weaker side.'}</li>`;
+  }else{
+   if(belly)h+=`<li style="border-inline-start:4px solid ${belly.c}"><b>${ar?'البطن':'Belly'}:</b> ${vfl>0?(ar?'دهون حشوية ':'visceral fat ')+vfl+(vfl>=10?(ar?' (عالية، 10 أو أكتر)':' (high, 10 or more)'):(ar?' (في الأمان، أقل من 10)':' (safe, under 10)')):''}${vfl>0&&whr>0?' · ':''}${whr>0?'WHR '+whr+(whr>cut?(ar?` (أعلى من ${cut})`:` (above ${cut})`):(ar?` (في الطبيعي حتى ${cut})`:` (normal up to ${cut})`)):''}${belly.hi?(ar?'. دهون البطن بتستجيب كويس للعجز في السعرات والمشي اليومي.':'. Belly fat responds well to a calorie deficit and daily walking.'):''}</li>`;
+   if(hi.length)h+=`<li style="border-inline-start:4px solid ${SEGC.fat.over}"><b>${ar?'زيادة':'Too much'}:</b> ${hi.map(k=>k==='trunk'?(ar?'الجذع والبطن':'trunk and belly'):nm(k)).join(ar?'، ':', ')}.</li>`;
+   if(lo.length)h+=`<li style="border-inline-start:4px solid ${SEGC.fat.under}"><b>${ar?'أقل من الطبيعي':'Below normal'}:</b> ${lo.map(nm).join(ar?'، ':', ')}.</li>`;
+  }
+  return h||`<li>${ar?'كل الأجزاء في المعدل الطبيعي 👍':'Every part is in the normal range 👍'}</li>`};
+ $('figM').innerHTML=bodySVG('lean',SEG.lean,null);$('figF').innerHTML=bodySVG('fat',SEG.fat,belly);
+ $('lgM').innerHTML=lg('lean');$('lgF').innerHTML=lg('fat')+`<span><i style="background:${SEGC.fat.over};border-radius:50%"></i>${ar?'البطن: الدهون الحشوية ونسبة الوسط للحوض':'Belly: visceral fat and waist-hip ratio'}</span>`;
+ $('ntM').innerHTML=notes('lean',SEG.lean);$('ntF').innerHTML=notes('fat',SEG.fat);
+}
+
 /* ---------- render ---------- */
 function applyLang(){
  const H=document.documentElement;H.lang=L;H.dir=L==='ar'?'rtl':'ltr';
@@ -868,9 +966,9 @@ function applyLang(){
  buildInputs();
 }
 
-function render(){_render();if($('snav').children.length)updNav()}
+function render(){_render();try{renderBody()}catch(e){}try{updBar()}catch(e){}if($('snav').children.length)updNav()}
 function _render(){
- const d=read(),o=calc(d);saveState();window.__last={d,o};
+ const d=read(),o=calc(d);window.__last={d,o};
  const g=G();
  const stop=d.f.preg?['الحمل والرضاعة محتاجين خطة أكل من الطبيب المتابع، مش عجز سعرات. الحاسبة مش هتطلع أرقام تخسيس في الحالة دي.','Pregnancy and breastfeeding need an eating plan from your doctor, not a calorie deficit, so the planner will not show weight-loss numbers.']
   :d.f.minor?['الحاسبة دي معمولة للكبار (18 سنة وأكتر). أي خطة أكل أو وزن تحت 18 سنة لازم تبقى مع طبيب أطفال أو أخصائي تغذية.','This planner is for adults (18+). Any eating or weight plan under 18 should be made with a paediatrician or dietitian.']
@@ -930,6 +1028,15 @@ function _render(){
  if(o.carb<100)al.push(['الكاربوهيدرات طالعة قليلة؛ خفف السرعة أو زوّد النشاط بدل ما تقلل الأكل أكتر.','Carbs are low; slow the pace or move more rather than eating less.']);
  if(d.f.dm)al.push(['السكر مع انسولين أو Sulfonylurea: أي عجز سعرات ممكن يعمل هبوط. اتكلم مع دكتورك قبل ما تبدأ.','Diabetes on insulin or a sulfonylurea: a calorie deficit can cause hypoglycaemia. Talk to your doctor before starting.']);
  if(d.f.ckd)al.push(['مشكلة الكلى: البروتين اتحسب على 0.8 جم/كجم بس، والخطة لازم تتراجع مع طبيب الكلى.','Kidney disease: protein is set to 0.8 g/kg only; review the plan with your nephrologist.']);
+ if(o.glp){const nm=o.glp==='tirz'?'Mounjaro (Tirzepatide)':'Semaglutide (Ozempic/Wegovy)';
+  al.push([`مع ${nm}: الشهية بتقل، فحاول توصل للبروتين (${r0(o.p)} جم) حتى لو مش جعان، وكُل البروتين الأول في كل وجبة. ومتنزلش عن ${o.floor} سعر في اليوم.`,`On ${nm}: appetite drops, so aim to reach your protein (${r0(o.p)} g) even when not hungry, and eat the protein first at each meal. Do not go below ${o.floor} kcal a day.`]);
+  al.push([o.glp==='tirz'?'جزء من الوزن اللي بينزل بيبقى عضل (حوالي الربع في دراسة SURMOUNT-1)، فتمارين المقاومة 3 مرات في الأسبوع على الأقل مهمة عشان تحافظ على عضلك.':'جزء من الوزن اللي بينزل بيبقى عضل (حوالي 40% في دراسة STEP 1)، فتمارين المقاومة 3 مرات في الأسبوع على الأقل مهمة عشان تحافظ على عضلك.',o.glp==='tirz'?'Part of the weight lost is lean mass (about a quarter in SURMOUNT-1), so resistance training at least 3 times a week matters to keep your muscle.':'Part of the weight lost is lean mass (about 40% in STEP 1), so resistance training at least 3 times a week matters to keep your muscle.']);
+  al.push(['قسّم أكلك لوجبات صغيرة كل 3–4 ساعات، واشرب مية كفاية، وزوّد الألياف بالتدريج عشان الغثيان والإمساك، وقلّل الكحول.','Split food into small meals every 3–4 hours, drink enough water, add fibre gradually for nausea and constipation, and keep alcohol minimal.']);
+  if(d.sex==='f'&&o.glp==='tirz')al.push(['لو بتاخدي حبوب منع حمل: استخدمي وسيلة تانية مع الحبوب (أو وسيلة مش بالفم) لمدة 4 أسابيع بعد بداية Mounjaro وبعد كل زيادة جرعة.','If you take the contraceptive pill: add a barrier method (or use a non-oral method) for 4 weeks after starting Mounjaro and after each dose increase.']);
+  if(d.f.dm)al.push(['الإبرة مع انسولين أو Sulfonylurea بتزوّد احتمال هبوط السكر، والدكتور ممكن يقلل جرعتهم.','The injection with insulin or a sulfonylurea raises the risk of low blood sugar; your doctor may lower their dose.']);
+  if(d.f.preg)al.push(['إبر التخسيس مش بتتاخد في الحمل. وقّفيها وكلّمي دكتورك.','Weight-loss injections are not used in pregnancy. Stop and speak to your doctor.']);
+  al.push(['لو حصل ألم شديد ومستمر في البطن (ممكن يوصل للضهر) أو ترجيع مستمر، وقّف الإبرة وروح للدكتور فورًا. وجرعة الإبرة نفسها بيحددها الدكتور، مش الأبلكيشن.','Severe, persistent belly pain (it may spread to the back) or ongoing vomiting: stop the injection and see a doctor at once. The injection dose itself is set by the doctor, not this app.']);
+ }
  if(o.age>45)al.push([`القياس ده عمره ${o.age} يوم. اعمل InBody جديد قبل ما تبدأ عشان الأرقام تبقى مظبوطة.`,`This scan is ${o.age} days old. Get a new InBody before you start so the numbers are current.`]);
  window.__alerts=al.map(tr);
  $('alerts').innerHTML=window.__alerts.map(x=>`<p>${esc(x)}</p>`).join('');
@@ -967,7 +1074,8 @@ function _render(){
  renderSupps(d);
 }
 function renderSupps(d){
- $('supps').innerHTML=SUPPS.map(s=>{const w=s.w(d.f);return `<div class="card sp" style="--c:${s.c}"><span class="g">${tr(s.g)}</span><h3>${s.n}</h3><p>${tr(s.d)}</p><p><b>${t('dose')}</b> ${tr(s.dose)}</p>${s.note?`<p class="mut">${tr(s.note)}</p>`:''}${w?`<p class="pw"><b>${t('forYou')}</b> ${tr(w)}</p>`:''}<a href="${SRC[s.s][1]}" target="_blank" rel="noopener">${t('srcW')} ${SRC[s.s][0]}</a></div>`}).join('');
+ const glpCard=d.f.glp?`<div class="card sp" style="--c:#4d8fdc"><span class="g">${L==='ar'?'مع إبر التخسيس':'With weight-loss injections'}</span><h3>GLP-1 · ${d.f.glp==='tirz'?'Tirzepatide':'Semaglutide'}</h3><p>${L==='ar'?'الأكل بيقل مع الإبرة، فالفيتامينات والمعادن ممكن تنقص (زي فيتامين D وB12 والكالسيوم والحديد). اسأل دكتورك عن Multivitamin أو فيتامين D وB12.':'Eating less on the injection can leave you short of vitamins and minerals (such as vitamin D, B12, calcium and iron). Ask your doctor about a multivitamin or vitamin D and B12.'}</p><p class="pw"><b>${t('forYou')}</b> ${L==='ar'?'خل التفاح ممكن يزوّد الغثيان وحموضة المعدة مع الإبرة. والكروم أو أي مكمل للسكر مع انسولين أو Sulfonylurea بيزوّد احتمال الهبوط.':'Apple cider vinegar can add to nausea and reflux on the injection. Chromium or other blood-sugar supplements with insulin or a sulfonylurea add to the risk of lows.'}</p><a href="${SRC.glpAdv[1]}" target="_blank" rel="noopener">${t('srcW')} ${SRC.glpAdv[0]}</a></div>`:'';
+ $('supps').innerHTML=glpCard+SUPPS.map(s=>{const w=s.w(d.f);return `<div class="card sp" style="--c:${s.c}"><span class="g">${tr(s.g)}</span><h3>${s.n}</h3><p>${tr(s.d)}</p><p><b>${t('dose')}</b> ${tr(s.dose)}</p>${s.note?`<p class="mut">${tr(s.note)}</p>`:''}${w?`<p class="pw"><b>${t('forYou')}</b> ${tr(w)}</p>`:''}<a href="${SRC[s.s][1]}" target="_blank" rel="noopener">${t('srcW')} ${SRC[s.s][0]}</a></div>`}).join('');
  $('src').innerHTML=Object.values(SRC).map(([a,u])=>`<li>${a}<br><a href="${u}" target="_blank" rel="noopener">${u}</a></li>`).join('');
 }
 
@@ -1074,8 +1182,8 @@ async function halves(file){
 }
 const PROMPT=`You are reading a photo of an InBody body-composition result sheet (any InBody model). Read the printed values carefully.
 Reply with ONLY this JSON object (numbers as plain numbers, null when a value is not printed or not legible; never guess):
-{"is_inbody":true,"sex":"m"|"f"|null,"age":number|null,"height_cm":number|null,"weight_kg":number|null,"smm_kg":number|null,"body_fat_mass_kg":number|null,"pbf_percent":number|null,"bmr_kcal":number|null,"visceral_fat_level":number|null,"waist_hip_ratio":number|null,"fat_control_kg":number|null,"muscle_control_kg":number|null,"test_date":"YYYY-MM-DD"|null,"history":[{"date":"YYYY-MM-DD","weight_kg":number,"smm_kg":number,"pbf_percent":number}]}
-Rules: Fat Control and Muscle Control keep their sign (e.g. -2.1). "smm_kg" is Skeletal Muscle Mass. "history" comes from the Body Composition History table, oldest first; empty array if there is none. InBody dates are usually month.day.year: if any history date has a first part above 12 it is day.month instead; use the history dates to decide the format of test_date. If the image is not an InBody sheet, reply {"is_inbody":false}.`;
+{"is_inbody":true,"sex":"m"|"f"|null,"age":number|null,"height_cm":number|null,"weight_kg":number|null,"smm_kg":number|null,"body_fat_mass_kg":number|null,"pbf_percent":number|null,"bmr_kcal":number|null,"visceral_fat_level":number|null,"waist_hip_ratio":number|null,"fat_control_kg":number|null,"muscle_control_kg":number|null,"test_date":"YYYY-MM-DD"|null,"history":[{"date":"YYYY-MM-DD","weight_kg":number,"smm_kg":number,"pbf_percent":number}],"segmental_lean":{"left_arm":{"kg":number,"pct":number,"eval":"under"|"normal"|"over"},"right_arm":{...},"trunk":{...},"left_leg":{...},"right_leg":{...}}|null,"segmental_fat":{same five keys}|null}
+Rules: Fat Control and Muscle Control keep their sign (e.g. -2.1). "smm_kg" is Skeletal Muscle Mass. "history" comes from the Body Composition History table, oldest first; empty array if there is none. InBody dates are usually month.day.year: if any history date has a first part above 12 it is day.month instead; use the history dates to decide the format of test_date. "segmental_lean" and "segmental_fat" come from the Segmental Lean Analysis and Segmental Fat Analysis body figures: for each part give the kg, the % and the printed evaluation word (Under/Normal/Over) in lower case; use the sheet's own Left/Right labels; null if the sheet has no segmental section. If the image is not an InBody sheet, reply {"is_inbody":false}.`;
 function parseInBody(raw){
  let t=raw.replace(/[−–—]/g,'-').replace(/(\d)\s*\.\s+(\d)/g,'$1.$2').replace(/(\d)\s+\.(\d)/g,'$1.$2').replace(/(\d)\.\s*\n/g,'$1\n');
  const num=s=>{if(s==null)return null;const v=parseFloat(String(s).replace(/\s+/g,'').replace(',','.'));return isFinite(v)?v:null};
@@ -1150,16 +1258,20 @@ async function readInBody(file){
    if(!r){clearInterval(busyT);r=await readOCR(file,(st,p)=>{$('upMsg').textContent=(ar?'السحابة مش متاحة، بقرا على الجهاز… ':'Cloud unavailable, reading on this device… ')+Math.round(p*100)+'%'});r.__ocr=1}}
   clearInterval(busyT);
   if(!r||r.is_inbody===false){setS('err',ar?'الصورة دي مش باينة إنها تقرير InBody. جرّب صورة أوضح للورقة كلها.':'This does not look like an InBody sheet. Try a clearer photo of the whole page.');return}
+  FIELDS.forEach(([g,id,,def])=>{if(g==='gIn'&&id!=='name'){$(id).value=def;$(id).classList.remove('filled')}});SEG=null;window.__mism=null;
   const set=(id,v)=>{if(v===null||v===undefined||v==='')return 0;const e=$(id);e.value=v;e.classList.add('filled');return 1};
   const got=[],miss=[];const S2=(id,v,lab,u)=>{if(set(id,v))got.push([lab,v,u]);else miss.push(lab)};
   S2('sex',r.sex==='m'||r.sex==='f'?r.sex:null,'Sex','');S2('age',r.age,'Age','');S2('height',r.height_cm,'Height','cm');S2('weight',r.weight_kg,'Weight','kg');S2('smm',r.smm_kg,'SMM','kg');
   let bfm=r.body_fat_mass_kg;if((bfm==null)&&r.pbf_percent!=null&&r.weight_kg)bfm=Math.round(r.weight_kg*r.pbf_percent)/100;
   S2('bfm',bfm,'Body Fat','kg');S2('bmr',r.bmr_kcal,'BMR','kcal');S2('vfl',r.visceral_fat_level,'Visceral','');S2('whr',r.waist_hip_ratio,'WHR','');S2('fatc',r.fat_control_kg,'Fat Control','kg');S2('musc',r.muscle_control_kg,'Muscle Control','kg');
   S2('tdate',/^\d{4}-\d\d-\d\d$/.test(r.test_date||'')?r.test_date:null,'Date','');
+  SEG=segClean(r.segmental_lean,r.segmental_fat);if(SEG)got.push(['Segments',5,ar?'أجزاء':'parts']);
   const h=Array.isArray(r.history)?r.history.filter(x=>x&&x.weight_kg&&x.smm_kg&&x.pbf_percent):[];
   if(h.length>1){const f=h[0];set('fw',f.weight_kg);set('fs',f.smm_kg);set('fp',f.pbf_percent);set('fdate',/^\d{4}-\d\d-\d\d$/.test(f.date||'')?f.date:null);got.push(['History',h.length,ar?'قياسات':'scans'])}
   else['fw','fs','fp','fdate'].forEach(id=>{$(id).value='';$(id).classList.remove('filled')});
   render();
+  if(cur&&scans.length){const lp=scans[scans.length-1].inputs||{};const dif=(lp.sex&&r.sex&&lp.sex!==r.sex)||(+lp.height>0&&r.height_cm&&Math.abs(+lp.height-r.height_cm)>4)||(+lp.age>0&&r.age&&(r.age<+lp.age-1||r.age>+lp.age+3));
+   if(dif){window.__mism=cur.id;cmsg(ar?`انتبه: التقرير ده شكله مش بتاع ${cur.name} (النوع أو الطول أو السن مختلف عن ملفه). لو لعميل تاني دوس «عميل جديد» فوق وافتح ملفه برقمه.`:`Careful: this report does not look like ${cur.name}'s (sex, height or age differ from the file). If it is another client, tap “New client” at the top and open their file by number.`,1)}}
   const show=got.filter(([l])=>!['Sex','Date'].includes(l)).map(([l,v,u])=>`<span>${esc(l)} ${esc(v)}${u?' '+esc(u):''}</span>`);
   $('upChips').innerHTML=show.join('')+miss.map(l=>`<span class="miss">${esc(l)} ?</span>`).join('');
   setS('done',(ar?`تمام! اتقرا ${got.length} قيمة. راجع الخانات الخضرا تحت قبل ما تعتمد على الخطة.`:`Done! ${got.length} values read. Check the green fields below before relying on the plan.`)+(r.__ocr&&miss.length?(ar?' اكتب الناقص (الأصفر) بإيدك.':' Type the missing (yellow) ones in.'):''));
@@ -1211,13 +1323,17 @@ function cloudDB(){
   onSnapshot:cb=>{subs.push(cb);setTimeout(()=>cb(list()),0);return ()=>{}}});
  return {doc,collection:col};
 }
+function showNew(id){const ar=L==='ar';if(cur&&cur.id!==id)closeClient();cur=null;updBar();$('cFile').hidden=true;$('cNew').hidden=false;$('cPinBox').hidden=false;const ol=oldLocal()['clients/'+id];$('cNameIn').value=ol&&ol.name||'';$('cPinNew').value='';$('cPin2').value='';$('cConsent').checked=false;
+ cmsg(ol?(ar?'الملف ده محفوظ على الجهاز ده بس. اختار له PIN وهينتقل أونلاين بقياساته.':'This file is only on this device. Choose a PIN and it moves online with its scans.'):(ar?`تسجيل جديد للرقم ${id}: اكتب الاسم، والعميل يختار PIN.`:`New registration for ${id}: enter the name and let the client choose a PIN.`));$('cNameIn').focus();$('cNew').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function regNew(){const id=pid($('cPhone').value);if(id.length!==8){cmsg(L==='ar'?'اكتب رقم الموبايل 8 أرقام (من غير 965).':'Enter the 8-digit mobile number (without 965).',1);$('cPhone').focus();return}$('cPin').value='';showNew(id)}
 function oldLocal(){let m={};try{m=JSON.parse(localStorage.getItem('inbodyClientsDB')||'{}')}catch(e){}
  const o={};Object.keys(m).forEach(k=>{const a=k.split('/');if(a[0]==='clients'&&a[1]){a[1]=pid(a[1]);o[a.join('/')]=m[k]}else o[k]=m[k]});return o}
-function startCloud(){db=cloudDB();BASE='clients';MODE='cloud';$('cliSec').hidden=false;$('cPin').hidden=false;$('cBk').hidden=true;
+function startCloud(){db=cloudDB();BASE='clients';MODE='cloud';$('cliSec').hidden=false;$('cPin').hidden=false;$('cReg').hidden=false;$('cBk').hidden=true;
  const pp=document.querySelector('#cliSec p[data-t="cliP"]');if(pp)pp.dataset.t='cliPO';const cs=document.querySelector('#cNew [data-t="cConsent"]');if(cs)cs.dataset.t='cConsentO';
  document.querySelectorAll('#cliSec [data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('cLockT').textContent=t('cLockO');subRecent();if(window.updNav)updNav()}
-const cmsg=(m,e)=>{$('cMsg').textContent=m||'';$('cMsg').className=e?'e':''};
-const cErr=e=>cmsg(e&&e.code==='bad_pin'?(L==='ar'?`الرقم أو الـ PIN غلط.${e.left?' فاضل '+e.left+' محاولات قبل ما الملف يتقفل.':''}`:`Wrong number or PIN.${e.left?' '+e.left+' tries left before the file locks.':''}`):
+const cmsg=(m,e)=>{$('cMsg').textContent=m||'';$('cMsg').className=e?'e':'';const a=$('cMsgAct');if(a)a.hidden=true};
+const cErr=e=>{cErr0(e);if(e&&e.code==='bad_pin'&&MODE==='cloud')$('cMsgAct').hidden=false};
+const cErr0=e=>cmsg(e&&e.code==='bad_pin'?(L==='ar'?`يا الـ PIN غلط، يا الرقم ده ملوش ملف لسه.${e.left?' فاضل '+e.left+' محاولات قبل ما الملف يتقفل.':''}`:`Either the PIN is wrong or this number has no file yet.${e.left?' '+e.left+' tries left before the file locks.':''}`):
  e&&e.code==='locked'?(L==='ar'?`الملف اتقفل ${e.retry||15} دقيقة بسبب PIN غلط أكتر من مرة.`:`The file is locked for ${e.retry||15} minutes after several wrong PINs.`):
  e&&e.code==='exists'?(L==='ar'?'الرقم ده عليه ملف بالفعل. افتحه بالـ PIN بتاعه.':'This number already has a file. Open it with its PIN.'):
  e&&e.code==='no_storage'?(L==='ar'?'التخزين أونلاين مش متفعّل لسه.':'Online storage is not set up yet.'):
@@ -1239,12 +1355,23 @@ function renderRecent(){
  let R=recent;if(MODE==='cloud'){const m=oldLocal();Object.keys(m).filter(k=>/^clients\/[^/]+$/.test(k)).forEach(k=>{const id=k.split('/')[1];if(!R.some(x=>x.id===id))R=R.concat([{id,name:m[k].name,phone:m[k].phone,old:1}])})}
  $('cRecent').innerHTML=R.map(c=>`<button type="button" data-id="${esc(c.id)}"><b>${esc(c.name||'')}</b><span>…${esc(String(c.id).slice(-4))}</span></button>`).join('');
 }
+function resetForm(){
+ FIELDS.forEach(([,id,,def])=>{const e=$(id);if(e){e.value=def;e.classList.remove('filled')}});
+ FLAGS.forEach(([k])=>{const e=$('f_'+k);if(e)e.checked=false});
+ SEG=null;window.__mism=null;
+ $('upImg').hidden=true;$('upImg').removeAttribute('src');$('upChips').innerHTML='';setS('idle','');$('upBtnT').textContent=t('upB');
+ render();
+}
+function closeClient(){cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();resetForm();updBar()}
+function updBar(){const b=$('curBar');if(!b)return;const ar=L==='ar';
+ if(cur){b.hidden=false;$('curBarT').innerHTML=`${ar?'ملف مفتوح:':'Open file:'} <b>${esc(cur.name||'')}</b> <span class="mut">⁦${esc(String(cur.phone||cur.id))}⁩</span>`}
+ else b.hidden=true}
 async function openClient(raw){
  if(!db)return cliOff();
  const id=pid(raw);if(id.length!==8){cmsg(L==='ar'?'اكتب رقم الموبايل 8 أرقام (من غير 965).':'Enter the 8-digit mobile number (without 965).',1);return}
+ if(cur&&cur.id!==id)closeClient();
  if(MODE==='cloud'){const ar=L==='ar',pin=$('cPin').value.trim();
-  if(!pin){cur=null;$('cFile').hidden=true;$('cNew').hidden=false;$('cPinBox').hidden=false;const ol=oldLocal()['clients/'+id];$('cNameIn').value=ol&&ol.name||'';$('cPinNew').value='';$('cPin2').value='';$('cConsent').checked=false;
-   cmsg(ol?(ar?'الملف ده محفوظ على الجهاز ده بس. اختار له PIN وهينتقل أونلاين بقياساته.':'This file is only on this device. Choose a PIN and it moves online with its scans.'):'');$('cNameIn').focus();return}
+  if(!pin){if(oldLocal()['clients/'+id])return showNew(id);cmsg(ar?'اكتب الـ PIN بتاع العميل، ولو أول مرة دوس «تسجيل جديد».':'Enter the client’s PIN, or tap “New registration” if this is the first time.',1);$('cPin').focus();return}
   if(!/^\d{6}$/.test(pin)){cmsg(ar?'الـ PIN لازم يكون 6 أرقام.':'The PIN must be 6 digits.',1);return}
   cloudPin=pin;cmsg(ar?'بفتح الملف…':'Opening file…');
   try{const sn=await db.doc(BASE+'/'+id).get();cur={id,...sn.data()};$('cNew').hidden=true;$('cPin').value='';await loadScans(true);cmsg('')}catch(e){cloudPin='';cErr(e)}
@@ -1264,8 +1391,8 @@ async function loadScans(apply){
  else if(apply){$('name').value=cur.name||'';render()}
 }
 function applyScan(sc){
- const inp=sc.inputs||{};
- FIELDS.forEach(([,id])=>{if(inp[id]!==undefined&&$(id))$(id).value=inp[id]});
+ const inp=sc.inputs||{};SEG=sc.seg||null;
+ FIELDS.forEach(([,id,,def])=>{if($(id))$(id).value=inp[id]!==undefined&&inp[id]!==null?inp[id]:def});
  FLAGS.forEach(([k])=>{$('f_'+k).checked=!!(sc.flags&&sc.flags[k])});
  $('name').value=cur.name||'';
  const first=scans[0];
@@ -1280,7 +1407,7 @@ function spark(vals,col){
  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="${col}"/>`).join('')}</svg>`;
 }
 function renderFile(){
- if(!cur){$('cFile').hidden=true;return}
+ updBar();if(!cur){$('cFile').hidden=true;return}
  const ar=L==='ar';$('cFile').hidden=false;
  $('cName').textContent=cur.name||'';
  const last=scans[scans.length-1];
@@ -1315,12 +1442,14 @@ async function saveScan(){
  const ar=L==='ar';if(!cur)return;
  const {d,o}=window.__last;
  if(!(d.sex&&d.weight>0&&d.bfm>0)){cmsg(ar?'مفيش قياس كامل لسه؛ ارفع الـ InBody الأول.':'No complete scan yet; upload the InBody first.',1);return}
+ if(window.__mism===cur.id&&delArm!=='mism'){delArm='mism';cmsg(ar?`التقرير ده مش شبه قياسات ${cur.name} القديمة. لو متأكد إنه بتاعه دوس «احفظ» تاني.`:`This report does not match ${cur.name}'s earlier scans. Tap Save again if you are sure it is theirs.`,1);return}
+ if(delArm==='mism')delArm=null;window.__mism=null;
  const inputs={};FIELDS.forEach(([,id])=>inputs[id]=$(id).value);
  const td=d.tdate||new Date().toISOString().slice(0,10);
  const sid=td.replace(/[^0-9-]/g,'')||('s'+Date.now());
  $('cSave').disabled=true;
  try{
-  await db.doc(BASE+'/'+cur.id+'/scans/'+sid).set({tdate:td,savedAt:new Date().toISOString(),inputs,flags:d.f,plan:{kcal:o.kcal,p:r0(o.p),fat:r0(o.fat),carb:r0(Math.max(o.carb,0)),target:r1(o.target)}});
+  await db.doc(BASE+'/'+cur.id+'/scans/'+sid).set({tdate:td,savedAt:new Date().toISOString(),inputs,flags:d.f,plan:{kcal:o.kcal,p:r0(o.p),fat:r0(o.fat),carb:r0(Math.max(o.carb,0)),target:r1(o.target)},seg:SEG||null});
   await loadScans(false);
   await db.doc(BASE+'/'+cur.id).update({updatedAt:new Date().toISOString(),scanCount:scans.length,last:{tdate:td,weight:d.weight,smm:d.smm,pbf:r1(o.pbf)}});
   cmsg(ar?`اتحفظ قياس ${td} في ملف ${cur.name} ✓`:`Scan ${td} saved to ${cur.name}'s file ✓`);
@@ -1336,15 +1465,17 @@ async function deleteClient(){
  try{if(MODE!=='cloud')for(const x of scans)await db.doc(BASE+'/'+cur.id+'/scans/'+x.id).delete();await db.doc(BASE+'/'+cur.id).delete();cloudPin='';cur=null;scans=[];renderFile();cmsg(ar?`اتمسح ملف ${nm}.`:`${nm}'s file was deleted.`)}catch(e){cErr(e)}
 }
 $('cOpen').addEventListener('click',()=>openClient($('cPhone').value));
+$('cReg').addEventListener('click',regNew);$('cRegHint').addEventListener('click',regNew);
 $('cPhone').addEventListener('keydown',e=>{if(e.key==='Enter')openClient($('cPhone').value)});
-$('cRecent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=recent.find(x=>x.id===b.dataset.id);$('cPhone').value=c&&c.phone||b.dataset.id;
+$('cRecent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(cur&&cur.id!==b.dataset.id)closeClient();const c=recent.find(x=>x.id===b.dataset.id);$('cPhone').value=c&&c.phone||b.dataset.id;
  if(MODE==='cloud'){const isOld=!c;if(isOld){$('cPin').value='';openClient(b.dataset.id);return}$('cPin').value='';$('cPin').focus();cmsg(L==='ar'?'اكتب الـ PIN بتاع العميل ودوس «افتح الملف».':'Enter the client’s PIN and tap “Open file”.');return}
  openClient(b.dataset.id)});
 $('cPin').addEventListener('keydown',e=>{if(e.key==='Enter')openClient($('cPhone').value)});
 $('cCreate').addEventListener('click',createClient);
 $('cCancel').addEventListener('click',()=>{$('cNew').hidden=true;$('cPinBox').hidden=true;cmsg('')});
 $('cSave').addEventListener('click',saveScan);
-$('cClose').addEventListener('click',()=>{cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();cmsg('')});
+$('cClose').addEventListener('click',()=>{closeClient();cmsg(L==='ar'?'اتقفل الملف واتمسحت الشاشة. جاهز للعميل اللي بعده.':'File closed and screen cleared. Ready for the next client.')});
+$('curNew').addEventListener('click',()=>{closeClient();cmsg(L==='ar'?'الشاشة فاضية للعميل الجديد: افتح ملفه برقمه أو سجّله.':'Screen cleared for the new client: open their file by number or register them.');$('cliSec').scrollIntoView({block:'start',behavior:'smooth'})});
 $('cDel').addEventListener('click',deleteClient);
 $('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){const sc=scans.find(x=>x.id===b.dataset.ld);if(sc){applyScan(sc);$('heroWrap').scrollIntoView({block:'start'})}}if(b.dataset.rm)removeScan(b.dataset.rm)});
 
@@ -1371,7 +1502,7 @@ $('cImpF').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
 /* ---------- section nav ---------- */
 const IC={upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',sliders:'<path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="17" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18.5" cy="18" r="2.2"/>',pie:'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>',bowl:'<path d="M3 11h18a9 9 0 01-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',chart:'<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',pill:'<rect x="2.5" y="9" width="19" height="7" rx="3.5" transform="rotate(-35 12 12.5)"/><path d="M9.6 8.3l4.8 7.4"/>',pdf:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const SECS=[['upBox','upload','#f07a3a',['ارفع','Upload']],['cliSec','user','#12a89c',['العملاء','Clients']],['jourSec','flag','#e8b04b',['رحلتك','Journey']],['dataSec','sliders','#4d8fdc',['بياناتك','Your data']],['planSec','pie','#12a89c',['الخطة','Plan']],['mealSec','bowl','#f07a3a',['الوجبات','Meals']],['timeSec','cal','#3aa760',['المدة','Timeline']],['readSec','chart','#4d8fdc',['التقرير','Report']],['suppSec','pill','#d9503f',['المكملات','Supplements']],['saveBand','pdf','#8a6d4a',['PDF','PDF']]];
+const SECS=[['upBox','upload','#f07a3a',['ارفع','Upload']],['cliSec','user','#12a89c',['العملاء','Clients']],['jourSec','flag','#e8b04b',['رحلتك','Journey']],['bodySec','user','#d9503f',['جسمك','Body']],['dataSec','sliders','#4d8fdc',['بياناتك','Your data']],['planSec','pie','#12a89c',['الخطة','Plan']],['mealSec','bowl','#f07a3a',['الوجبات','Meals']],['timeSec','cal','#3aa760',['المدة','Timeline']],['readSec','chart','#4d8fdc',['التقرير','Report']],['suppSec','pill','#d9503f',['المكملات','Supplements']],['saveBand','pdf','#8a6d4a',['PDF','PDF']]];
 SECS.forEach(([id,ic,c])=>{const el=$(id);if(!el||id==='upBox')return;const h=el.querySelector('h2');if(!h)return;const w=document.createElement('div');w.className='sh';w.innerHTML=`<span class="ico" style="--c:${c}">${svgI(ic)}</span>`;h.parentNode.insertBefore(w,h);w.appendChild(h)});
 function buildNav(){$('snav').innerHTML=SECS.map(([id,ic,c,l])=>`<button type="button" data-s="${id}" style="--c:${c}"><i>${svgI(ic)}</i>${tr(l)}</button>`).join('');updNav()}
 window.updNav=updNav;function updNav(){SECS.forEach(([id])=>{const b=document.querySelector(`#snav [data-s="${id}"]`),el=$(id);if(b)b.hidden=!el||el.hidden||getComputedStyle(el).display==='none'})}
@@ -1393,7 +1524,7 @@ $('qNext').addEventListener('click',()=>{qi++;render()});
 const setL=x=>{L=x;if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':MODE==='cloud'?'cLockO':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
 $('bAr').addEventListener('click',()=>setL('ar'));$('bEn').addEventListener('click',()=>setL('en'));
 const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('proj'));
-applyLang();loadState();render();buildNav();
+applyLang();try{localStorage.removeItem(KEY)}catch(e){}render();buildNav();
 }
 </script>
 

@@ -1,7 +1,7 @@
 // BodyCal service worker: lets the app open from the home-screen icon, and keeps
 // the last version so it still opens with a weak connection. Photo reading always
 // goes to the network (it is never cached).
-const CACHE = "bodycal-v6";
+const CACHE = "bodycal-v8";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
