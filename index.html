@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#F7F1E8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="BodyCal">
+<meta name="apple-mobile-web-app-title" content="iBodyCal">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
-<title>BodyCal</title>
+<title>iBodyCal</title>
 <meta name="claude:search" content="Bilingual Arabic and English nutrition planner that turns an InBody body-composition report into daily calories, protein, fat and carbs, food portions and a predicted goal date. It shows a progress ring, a macro plate, achievement badges, a milestone path, motivational lines and evidence-graded supplement cards with safety warnings, and saves the plan as a PDF. Bright navy, teal and orange fitness-app look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@ svg{direction:ltr}
 <path d="M212 600 A 300 300 0 0 1 812 600" fill="none" stroke="url(#bcg)" stroke-width="84" stroke-linecap="round"/>
 <line x1="512" y1="600" x2="644" y2="412" stroke="#0B2440" stroke-width="40" stroke-linecap="round"/>
 <circle cx="512" cy="600" r="58" fill="#0B2440"/><circle cx="512" cy="600" r="24" fill="#F7F1E8"/>
-<rect x="352" y="730" width="320" height="44" rx="22" fill="#0B2440" opacity=".85"/></svg><b class="wm">Body<span>Cal</span></b><span class="beta" data-t="brand"></span></div>
+<rect x="352" y="730" width="320" height="44" rx="22" fill="#0B2440" opacity=".85"/></svg><b class="wm">iBody<span>Cal</span></b><span class="beta" data-t="brand"></span></div>
     <button type="button" id="instBtn" class="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="instT"></span></button><div class="lang" role="group" aria-label="Language"><button type="button" id="bAr" aria-pressed="true">عربي</button><button type="button" id="bEn" aria-pressed="false">English</button></div>
   </div>
   <h1 data-t="title"></h1>
@@ -299,6 +299,7 @@ input[type=number]{direction:ltr;text-align:start}
   <div class="exbar" id="exBar"></div>
   <div class="meals" id="meals"></div>
   <div class="card dt" id="dayTot"></div>
+  <p class="mut fsrc" data-t="foodSrc"></p>
 </section>
 
 <style>
@@ -506,6 +507,7 @@ const T={
  planH:['خطتك اليومية','Your daily plan'],
  howH:['إزاي الأرقام اتحسبت؟','How were these numbers calculated?'],
  mealsH:['وجبات على قد الـ macros بتوعك','Meals that fit your macros'],
+ foodSrc:['مصادر قيم الأكل: USDA FoodData Central (SR Legacy)، وجداول التغذية البريطانية CoFID للضاني والحلوم والرومي، وملصق منتج Baladna للّبنة. القيم لكل 100 جم بعد الطبخ، وممكن تختلف شوية حسب الماركة وطريقة الطبخ.','Food values from USDA FoodData Central (SR Legacy), the UK CoFID tables for lamb, halloumi and turkey, and the Baladna product label for labneh. Values are per 100 g as eaten and can vary a little by brand and cooking method.'],
  mealsP:['الكميات بتتحسب لوحدها عشان كل وجبة تجيب نصيبها من البروتين والكارب والدهون. دوس «بدّل» لاختيار تاني. الأوزان بعد الطبخ (الشوفان ناشف)، والقيم تقريبية من USDA FoodData Central.','Portions are solved so each meal delivers its share of protein, carbs and fat. Tap “Swap” for another option. Weights are cooked (oats dry); values are approximate, from USDA FoodData Central.'],
  swap:['بدّل','Swap'],
  dayTot:['مجموع اليوم','Day total'],
@@ -659,9 +661,31 @@ const FOOD={
  walnut:{n:['عين جمل','Walnuts'],p:15.2,c:13.7,f:65.2,r:5,k:'nut'},
  pb:{n:['زبدة فول سوداني','Peanut butter'],p:25,c:20,f:50,r:5,k:'nut'},
  tahini:{n:['طحينة','Tahini'],p:17,c:21.2,f:53.8,r:5,k:'nut'},
- veg:{n:['سلطة خضار','Vegetable salad'],p:1.2,c:4.5,f:0.2}
+ veg:{n:['سلطة خضار','Vegetable salad'],p:1.2,c:4.5,f:0.2},
+ beef:{n:['لحم بقري صافي مشوي (Sirloin)','Grilled lean beef (sirloin)'],p:29.4,c:0,f:5.8,k:'meat'},
+ lamb:{n:['لحم ضاني صافي مشوي','Roast lean lamb leg'],p:30,c:0,f:9.4,k:'meat'},
+ turkey:{n:['صدر رومي مشوي','Roast turkey breast'],p:30.1,c:0,f:0.7},
+ thigh:{n:['وراك فراخ من غير جلد','Skinless chicken thigh'],p:24.8,c:0,f:8.2},
+ hamour:{n:['هامور مشوي','Grilled hamour (grouper)'],p:24.8,c:0,f:1.3,k:'fish'},
+ sardine:{n:['سردين معلب مصفّى','Canned sardines, drained'],p:24.6,c:0,f:11.5,k:'fish'},
+ tofu:{n:['توفو','Firm tofu'],p:15.8,c:4.3,f:8.7,k:'leg'},
+ halloumi:{n:['جبنة حلوم','Halloumi cheese'],p:24,c:1.7,f:24,r:5,k:'dairy'},
+ labneh:{n:['لبنة لايت','Light labneh'],p:9,c:7,f:6,r:5,k:'dairy'},
+ brown:{n:['رز بني مطبوخ','Cooked brown rice'],p:2.6,c:23,f:0.9},
+ bulgur:{n:['برغل مطبوخ','Cooked bulgur'],p:3.1,c:18.6,f:0.2},
+ couscous:{n:['كسكسي مطبوخ','Cooked couscous'],p:3.8,c:23.2,f:0.2},
+ corn:{n:['ذرة مسلوقة','Boiled sweet corn'],p:3.4,c:21,f:1.5},
+ kidney:{n:['فاصوليا حمرا مسلوقة','Boiled kidney beans'],p:8.7,c:22.8,f:0.5,k:'leg'},
+ edamame:{n:['إدامامي (فول صويا أخضر)','Edamame'],p:11.9,c:8.9,f:5.2,k:'leg'},
+ orange:{n:['برتقال','Orange'],p:0.9,c:11.8,f:0.1},
+ berries:{n:['فراولة','Strawberries'],p:0.7,c:7.7,f:0.3},
+ mango:{n:['مانجو','Mango'],p:0.8,c:15,f:0.4},
+ pistachio:{n:['فستق','Pistachios'],p:20.2,c:27.2,f:45.3,r:5,k:'nut'},
+ cashew:{n:['كاجو','Cashews'],p:18.2,c:30.2,f:43.9,r:5,k:'nut'},
+ chia:{n:['بذور شيا','Chia seeds'],p:16.5,c:42.1,f:30.7,r:5},
+ olives:{n:['زيتون','Olives'],p:0.8,c:6.3,f:10.7,r:5}
 };
-const EXC=[['fish',['سمك وجمبري','Fish & seafood']],['egg',['بيض','Eggs']],['dairy',['ألبان','Dairy']],['leg',['بقوليات','Legumes']],['nut',['مكسرات وطحينة','Nuts & sesame']]];
+const EXC=[['fish',['سمك وجمبري','Fish & seafood']],['egg',['بيض','Eggs']],['dairy',['ألبان','Dairy']],['leg',['بقوليات','Legumes']],['nut',['مكسرات وطحينة','Nuts & sesame']],['meat',['لحوم حمرا','Red meat']]];
 let excl=new Set();try{(JSON.parse(localStorage.getItem('inbodyExcl')||'[]')).forEach(x=>excl.add(x))}catch(e){}
 const MEALS=[
  {t:['الفطار','Breakfast'],sh:[.25,.25,.3],o:[
@@ -671,7 +695,11 @@ const MEALS=[
   {l:['جبنة قريش وعيش وزيت زيتون','Cottage cheese, bread and olive oil'],v:['cottage','bread','oil'],x:[['veg',100]]},
   {l:['شوفان باللبن وزبدة الفول السوداني','Oats with milk and peanut butter'],v:['milk','oats','pb'],x:[]},
   {l:['أومليت بياض وفيتا وبطاطا','Egg-white omelette, feta and sweet potato'],v:['ew','sweet','feta'],x:[['veg',100]]},
-  {l:['ساندوتش فراخ وأفوكادو','Chicken and avocado sandwich'],v:['chicken','bread','avocado'],x:[]}]},
+  {l:['ساندوتش فراخ وأفوكادو','Chicken and avocado sandwich'],v:['chicken','bread','avocado'],x:[]},
+  {l:['بياض بيض ولبنة لايت وعيش وزيتون','Egg whites, light labneh, bread and olives'],v:['ew','bread','oil'],x:[['labneh',60],['olives',30],['veg',100]]},
+  {l:['حلوم مشوي وعيش وطماطم','Grilled halloumi and bread'],v:['halloumi','ew','bread'],x:[['veg',100]]},
+  {l:['شوفان بالزبادي والشيا والفراولة','Yogurt oats with chia and strawberries'],v:['gy','oats','chia'],x:[['berries',100]]},
+  {l:['ساندوتش صدر رومي','Turkey breast sandwich'],v:['turkey','bread','avocado'],x:[['veg',80]]}]},
  {t:['الغدا','Lunch'],sh:[.3,.35,.3],o:[
   {l:['سالمون وبطاطس','Salmon and potatoes'],v:['salmon','potato','oil'],x:[['veg',150]]},
   {l:['فراخ ورز','Chicken and rice'],v:['chicken','rice','oil'],x:[['veg',150]]},
@@ -679,14 +707,22 @@ const MEALS=[
   {l:['سمك أبيض وبطاطا','White fish and sweet potato'],v:['cod','sweet','oil'],x:[['veg',150]]},
   {l:['فراخ وكينوا بالطحينة','Chicken, quinoa and tahini'],v:['chicken','quinoa','tahini'],x:[['veg',150]]},
   {l:['تونة وعدس','Tuna and lentils'],v:['tuna','lentil','oil'],x:[['veg',150]]},
-  {l:['فراخ وحمص حب وزيت زيتون','Chicken, chickpeas and olive oil'],v:['chicken','chickpea','oil'],x:[['veg',150]]}]},
+  {l:['فراخ وحمص حب وزيت زيتون','Chicken, chickpeas and olive oil'],v:['chicken','chickpea','oil'],x:[['veg',150]]},
+  {l:['هامور ورز بني','Hamour and brown rice'],v:['hamour','brown','oil'],x:[['veg',150]]},
+  {l:['لحم بقري صافي وبطاطا','Lean beef and sweet potato'],v:['beef','sweet','oil'],x:[['veg',150]]},
+  {l:['ضاني صافي وبرغل','Lean lamb and bulgur'],v:['lamb','bulgur','oil'],x:[['veg',150]]},
+  {l:['وراك فراخ وكسكسي','Chicken thigh and couscous'],v:['thigh','couscous','oil'],x:[['veg',150]]},
+  {l:['صدر رومي وفاصوليا حمرا ورز بني','Turkey, kidney beans and brown rice'],v:['turkey','brown','oil'],x:[['kidney',100],['veg',150]]}]},
  {t:['سناك','Snack'],sh:[.2,.15,.1],o:[
   {l:['زبادي وموز','Yogurt and banana'],v:['gy','banana','almond'],x:[]},
   {l:['جبنة قريش وتفاح وعين جمل','Cottage cheese, apple and walnuts'],v:['cottage','apple','walnut'],x:[]},
   {l:['ساندوتش تونة بالأفوكادو','Tuna and avocado sandwich'],v:['tuna','bread','avocado'],x:[]},
-  {l:['لبن وتمر ولوز','Milk, dates and almonds'],v:['milk','dates','almond'],x:[]},
+  {l:['زبادي يوناني بالتمر واللوز وكوباية لبن','Greek yogurt with dates, almonds and a glass of milk'],v:['gy','dates','almond'],x:[['milk',200]]},
   {l:['حمص وعيش وبياض بيض','Hummus, bread and egg whites'],v:['ew','bread','hummus'],x:[]},
-  {l:['فراخ وتفاح وزبدة فول سوداني','Chicken, apple and peanut butter'],v:['chicken','apple','pb'],x:[]}]},
+  {l:['فراخ وتفاح وزبدة فول سوداني','Chicken, apple and peanut butter'],v:['chicken','apple','pb'],x:[]},
+  {l:['زبادي ومانجو وفستق','Yogurt, mango and pistachios'],v:['gy','mango','pistachio'],x:[]},
+  {l:['صدر رومي وبرتقال وكاجو','Turkey, an orange and cashews'],v:['turkey','orange','cashew'],x:[]},
+  {l:['إدامامي وبرتقال','Edamame and an orange'],v:['edamame','orange','almond'],x:[]}]},
  {t:['العشا','Dinner'],sh:[.25,.25,.3],o:[
   {l:['بيض وبطاطس وأفوكادو','Eggs, potatoes and avocado'],v:['egg','potato','avocado'],x:[['veg',100]]},
   {l:['فراخ وعيش','Chicken and bread'],v:['chicken','bread','oil'],x:[['veg',100]]},
@@ -694,7 +730,11 @@ const MEALS=[
   {l:['جمبري وكينوا','Shrimp and quinoa'],v:['shrimp','quinoa','oil'],x:[['veg',100]]},
   {l:['سمك أبيض وعيش وطحينة','White fish, bread and tahini'],v:['cod','bread','tahini'],x:[['veg',100]]},
   {l:['زبادي يوناني وشوفان وعين جمل','Greek yogurt, oats and walnuts'],v:['gy','oats','walnut'],x:[]},
-  {l:['فراخ ومكرونة','Chicken and pasta'],v:['chicken','pasta','oil'],x:[['veg',100]]}]}
+  {l:['فراخ ومكرونة','Chicken and pasta'],v:['chicken','pasta','oil'],x:[['veg',100]]},
+  {l:['سردين وعيش وسلطة','Sardines, bread and salad'],v:['sardine','bread','oil'],x:[['veg',150]]},
+  {l:['توفو وكينوا وإدامامي','Tofu, quinoa and edamame'],v:['tofu','quinoa','oil'],x:[['edamame',80],['veg',100]]},
+  {l:['لحم بقري صافي وذرة','Lean beef and sweet corn'],v:['beef','corn','oil'],x:[['veg',100]]},
+  {l:['هامور وبطاطس','Hamour and potatoes'],v:['hamour','potato','oil'],x:[['veg',100]]}]}
 ];
 const okOpt=op=>op.v.concat(op.x.map(z=>z[0])).every(k=>!excl.has(FOOD[k].k));
 let pick=MEALS.map(m=>Math.floor(Math.random()*m.o.length));
@@ -781,13 +821,13 @@ function planMeals(o){
  const P=MEALS.map((m,mi)=>{const opts=m.o.filter(okOpt);if(!opts.length)return {t:m.t,l:['—','—'],n:0,items:[],tot:[0,0,0],none:1};const op=opts[pick[mi]%opts.length];const tgt=T.map((v,r)=>v*m.sh[r]);
   const fm=op.x.reduce((s,[k,g])=>mac(k,g).map((v,i)=>s[i]+v),[0,0,0]);
   let x=solve(op.v,tgt.map((v,i)=>Math.max(0,v-fm[i])));
-  const MAIN=['chicken','salmon','cod','shrimp','tuna'],mn=mi===2?60:100;
+  const MAIN=['chicken','salmon','cod','shrimp','tuna','beef','lamb','turkey','thigh','hamour','sardine','tofu'],mn=mi===2?60:100;
   if(MAIN.includes(op.v[0])&&x[0]<mn){const fx=mac(op.v[0],mn);const rest=solve(op.v.slice(1),tgt.map((v,i)=>Math.max(0,v-fm[i]-fx[i])));x=[mn,...rest]}
   const items=op.v.map((k,i)=>[k,roundG(k,x[i])]).filter(([,g])=>g>0).concat(op.x);
   const tot=items.reduce((s,[k,g])=>mac(k,g).map((v,i)=>s[i]+v),[0,0,0]);
   return {t:m.t,l:op.l,n:opts.length,items,tot}});
  const gap=T[0]-P.reduce((s,m)=>s+m.tot[0],0);
- if(gap>5&&!P[2].none){const sn=P[2];const lean=sn.items.find(([k])=>['gy','tuna','ew','cottage','chicken'].includes(k));const k=lean?lean[0]:(excl.has('egg')?'chicken':'ew');const add=roundG(k,gap/(FOOD[k].p/100));
+ if(gap>5&&!P[2].none){const sn=P[2];const lean=sn.items.find(([k])=>['gy','tuna','ew','cottage','chicken','turkey'].includes(k));const k=lean?lean[0]:(excl.has('egg')?'chicken':'ew');const add=roundG(k,gap/(FOOD[k].p/100));
   if(add>0){if(lean)lean[1]+=add;else sn.items.push([k,add]);sn.tot=sn.items.reduce((s,[kk,g])=>mac(kk,g).map((v,i)=>s[i]+v),[0,0,0])}}
  return P;
 }
@@ -1322,7 +1362,7 @@ applyLang();loadState();render();buildNav();
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const AR=()=>document.documentElement.lang!=='en';
  let ev=null;
- const label=()=>{document.getElementById('instT').textContent=AR()?'ثبّت':'Install';btn.title=AR()?'ثبّت BodyCal على الشاشة':'Install BodyCal'};
+ const label=()=>{document.getElementById('instT').textContent=AR()?'ثبّت':'Install';btn.title=AR()?'ثبّت iBodyCal على الشاشة':'Install iBodyCal'};
  new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  if(standalone||!sec)return;
  label();btn.hidden=false;
@@ -1330,9 +1370,9 @@ applyLang();loadState();render();buildNav();
  addEventListener('appinstalled',()=>{btn.hidden=true;sheet.hidden=true});
  function show(){
   const a=AR();
-  document.getElementById('instH').textContent=a?'ثبّت BodyCal على موبايلك':'Install BodyCal on your phone';
-  const steps=ios?(a?['دوس زرار المشاركة <b>⎋</b> تحت في Safari','اختار «<b>إضافة إلى الشاشة الرئيسية</b>»','دوس «<b>إضافة</b>»، وهتلاقي أيقونة BodyCal على الشاشة']:['Tap the <b>Share</b> button at the bottom of Safari','Choose “<b>Add to Home Screen</b>”','Tap “<b>Add</b>”; the BodyCal icon appears on your screen'])
-   :(a?['افتح قايمة المتصفح <b>⋮</b> فوق','اختار «<b>تثبيت التطبيق</b>» أو «<b>إضافة إلى الشاشة الرئيسية</b>»','أكّد، وهتلاقي أيقونة BodyCal على الشاشة']:['Open the browser menu <b>⋮</b>','Choose “<b>Install app</b>” or “<b>Add to Home screen</b>”','Confirm; the BodyCal icon appears on your screen']);
+  document.getElementById('instH').textContent=a?'ثبّت iBodyCal على موبايلك':'Install iBodyCal on your phone';
+  const steps=ios?(a?['دوس زرار المشاركة <b>⎋</b> تحت في Safari','اختار «<b>إضافة إلى الشاشة الرئيسية</b>»','دوس «<b>إضافة</b>»، وهتلاقي أيقونة iBodyCal على الشاشة']:['Tap the <b>Share</b> button at the bottom of Safari','Choose “<b>Add to Home Screen</b>”','Tap “<b>Add</b>”; the iBodyCal icon appears on your screen'])
+   :(a?['افتح قايمة المتصفح <b>⋮</b> فوق','اختار «<b>تثبيت التطبيق</b>» أو «<b>إضافة إلى الشاشة الرئيسية</b>»','أكّد، وهتلاقي أيقونة iBodyCal على الشاشة']:['Open the browser menu <b>⋮</b>','Choose “<b>Install app</b>” or “<b>Add to Home screen</b>”','Confirm; the iBodyCal icon appears on your screen']);
   document.getElementById('instL').innerHTML=steps.map(x=>'<li>'+x+'</li>').join('');
   document.getElementById('instX').textContent=a?'تمام':'Got it';
   sheet.hidden=false;
