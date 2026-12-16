@@ -1327,7 +1327,20 @@ function localDB(){
 }
 const pid=x=>{let d=String(x||'').replace(/\D/g,'');if(d.length>8&&/^(00)?965/.test(d))d=d.replace(/^(00)?965/,'');return d};
 let cloudPin='',cloudFile=null,cloudId=null;
-async function capi(body){let r;try{r=await fetch(CLOUD_URL+'/client',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw {code:'net'}}
+// Right after a file is created, the online store can take a little while to see it
+// (it may still remember "no file" for this number). Then a "no file" answer is retried quietly.
+const FRESH={};
+async function capi(body){
+ for(let i=0;;i++){
+  try{const j=await capi1(body);if(body.op==='create')FRESH[body.phone]=Date.now();if(i&&window.__waitMsg)cmsg('');return j}
+  catch(e){const t=FRESH[body.phone];
+   if(e&&e.code==='bad_pin'&&e.left==null&&t&&Date.now()-t<240000&&body.op!=='create'){
+    window.__waitMsg=1;cmsg(L==='ar'?'الملف لسه بيتسجّل أونلاين، ثواني…':'The file is still being registered online, a few seconds…');
+    await new Promise(r=>setTimeout(r,4000));continue}
+   throw e}
+ }
+}
+async function capi1(body){let r;try{r=await fetch(CLOUD_URL+'/client',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw {code:'net'}}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:j.error||'net',left:j.left,retry:j.retry};return j}
 function cloudDB(){
  const RK='ibcRecent',rget=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return []}},rset=a=>{try{localStorage.setItem(RK,JSON.stringify(a.slice(0,12)))}catch(e){}};
