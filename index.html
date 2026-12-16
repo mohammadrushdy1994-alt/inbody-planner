@@ -196,6 +196,8 @@ input[type=number]{direction:ltr;text-align:start}
 .cli{display:grid;gap:14px;border-top:6px solid var(--teal)}
 .cs{display:flex;gap:10px;flex-wrap:wrap}
 .cs input{flex:1 1 200px;direction:ltr;text-align:start;font-size:18px;font-weight:600}
+.cs input.pin{flex:0 1 130px;letter-spacing:6px;text-align:center}
+.cpins{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cpins input{direction:ltr;letter-spacing:6px;text-align:center;font-size:18px}
 .cbtn{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:800;cursor:pointer;font-size:15px}
 .cbtn.or{background:var(--orange)}.cbtn.gh{background:var(--tl);color:var(--ink)}.cbtn.rd{background:var(--red)}
 .cbtn:disabled{opacity:.5;cursor:default}
@@ -225,11 +227,12 @@ input[type=number]{direction:ltr;text-align:start}
   <h2 data-t="cliH"></h2>
   <p class="mut" data-t="cliP"></p>
   <div class="card cli">
-    <div class="cs"><input id="cPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="+965 5xxx xxxx"><button type="button" id="cOpen" class="cbtn" data-t="cOpen"></button></div>
+    <div class="cs"><input id="cPhone" type="tel" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="5xxxxxxx"><input id="cPin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="PIN" hidden><button type="button" id="cOpen" class="cbtn" data-t="cOpen"></button></div>
     <div id="cRecent" class="crec"></div>
     <div id="cNew" class="cnew" hidden>
       <b data-t="cNewH"></b>
       <label><span data-t="cNameL"></span><input id="cNameIn" type="text" autocomplete="off"></label>
+      <div id="cPinBox" class="cpins" hidden><label><span data-t="cPinL"></span><input id="cPinNew" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label><label><span data-t="cPin2L"></span><input id="cPin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></label><p class="mut" data-t="cPinNote" style="grid-column:1/-1;margin:0"></p></div>
       <label class="ck"><input type="checkbox" id="cConsent"><span data-t="cConsent"></span></label>
       <div class="cact"><button type="button" id="cCreate" class="cbtn or" data-t="cCreate"></button><button type="button" id="cCancel" class="cbtn gh" data-t="cCancel"></button></div>
     </div>
@@ -240,7 +243,7 @@ input[type=number]{direction:ltr;text-align:start}
       <div style="margin-top:12px"><button type="button" id="cDel" class="cbtn gh" data-t="cDel"></button></div>
     </div>
     <div id="cMsg" role="status"></div>
-    <div class="cact"><button type="button" id="cExp" class="cbtn gh" data-t="cExp"></button><label class="cbtn gh" style="display:flex;align-items:center;flex-direction:row"><input type="file" id="cImpF" accept="application/json,.json" hidden><span data-t="cImp"></span></label></div>
+    <div class="cact" id="cBk"><button type="button" id="cExp" class="cbtn gh" data-t="cExp"></button><label class="cbtn gh" style="display:flex;align-items:center;flex-direction:row"><input type="file" id="cImpF" accept="application/json,.json" hidden><span data-t="cImp"></span></label></div>
     <div class="lock" id="cLockT"></div>
   </div>
 </section>
@@ -496,7 +499,12 @@ const T={
  cLockC:['ملفاتك محفوظة في حسابك انت بس على Claude، ومحدش غيرك يقدر يشوفها حتى لو شاركت اللينك.','Your files are saved in your own Claude account only; nobody else can see them, even if you share the link.'],
  cLockL:['ملفاتك محفوظة على الجهاز ده في المتصفح ده بس. نزّل نسخة احتياطية كل فترة عشان ما تضيعش لو اتمسح المتصفح.','Your files are saved only in this browser on this device. Download a backup now and then so nothing is lost if the browser is cleared.'],
  cNoWrite:['الحفظ في Claude محتاج إن صاحب الأبلكيشن يضيفك من قايمة المشاركة بصلاحية تسمح بالتعديل، أو استخدم نسخة الـ HTML.','Saving in Claude needs the app owner to add you from the share menu with a level that can edit, or use the HTML version.'],
- cExp:['نزّل نسخة احتياطية','Download backup'],cImp:['استرجع نسخة','Restore backup'],
+ cExp:['نزّل نسخة احتياطية','Download backup'],
+ cliPO:['اكتب رقم العميل والـ PIN بتاعه عشان تفتح ملفه من أي جهاز، والعميل نفسه يقدر يفتح ملفه من موبايله بنفس الطريقة. لو عميل جديد: اكتب رقمه وسيب الـ PIN فاضي ودوس «افتح الملف».','Enter the client’s number and PIN to open their file from any device; the client can open it from their own phone the same way. New client: enter the number, leave the PIN empty and tap “Open file”.'],
+ cConsentO:['العميل موافق إن اسمه ورقمه وقياساته وحالته الصحية تتحفظ أونلاين بشكل مشفّر عشان نتابع تطوره، وإنه يقدر يمسح ملفه في أي وقت.','The client agrees that their name, number, scans and health answers are stored online, encrypted, so we can follow their progress, and that they can delete the file at any time.'],
+ cPinL:['PIN من 6 أرقام يختاره العميل','6-digit PIN chosen by the client'],cPin2L:['اكتب الـ PIN تاني','Repeat the PIN'],
+ cPinNote:['الملف بيتشفّر بالـ PIN ده ومحدش يقدر يفتحه من غيره، حتى إحنا. لو العميل نسيه مفيش طريقة نرجّعه، فخليه يحفظه.','The file is encrypted with this PIN and nobody can open it without it, not even us. If the client forgets it there is no way to recover it, so ask them to keep it safe.'],
+ cLockO:['الملفات محفوظة أونلاين ومشفّرة بالـ PIN بتاع كل عميل، وبتتفتح من أي جهاز بالرقم والـ PIN. الملف بيتقفل 15 دقيقة لو الـ PIN اتكتب غلط 5 مرات.','Files are stored online, encrypted with each client’s PIN, and open on any device with the number and PIN. A file locks for 15 minutes after 5 wrong PINs.'],cImp:['استرجع نسخة','Restore backup'],
  cOff:['ملفات العملاء مش متاحة في العرض ده؛ افتح الصفحة من claude.ai وانت مسجل دخول.','Client files are not available in this view; open the page on claude.ai while signed in.'],
  
  exH:['مش باكل:','I don’t eat:'],newDay:['اقترح يوم جديد','Suggest a new day'],noOpt:['مفيش اختيار يناسب الاستبعادات دي في الوجبة دي؛ شيل استبعاد.','No option fits these exclusions for this meal; remove one.'],
@@ -1183,9 +1191,37 @@ function localDB(){
  const col=(cp,ord,lim)=>({path:cp,doc:id=>doc(cp+'/'+id),orderBy:(f,d)=>col(cp,[f,d],lim),limit:n=>col(cp,ord,n),get:async()=>list(cp,ord,lim),onSnapshot:cb=>{const x={cp,ord,lim,cb};subs.push(x);setTimeout(()=>cb(list(cp,ord,lim)),0);return ()=>{}}});
  return {doc,collection:col};
 }
-const pid=x=>String(x||'').replace(/\D/g,'');
+const pid=x=>{let d=String(x||'').replace(/\D/g,'');if(d.length>8&&/^(00)?965/.test(d))d=d.replace(/^(00)?965/,'');return d};
+let cloudPin='',cloudFile=null,cloudId=null;
+async function capi(body){let r;try{r=await fetch(CLOUD_URL+'/client',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw {code:'net'}}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:j.error||'net',left:j.left,retry:j.retry};return j}
+function cloudDB(){
+ const RK='ibcRecent',rget=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return []}},rset=a=>{try{localStorage.setItem(RK,JSON.stringify(a.slice(0,12)))}catch(e){}};
+ const subs=[],list=()=>{const d=rget().map(x=>({id:x.id,data:()=>x}));return {docs:d,empty:!d.length,size:d.length}},fire=()=>subs.forEach(cb=>cb(list()));
+ const touch=(id,name,phone)=>{const a=rget().filter(x=>x.id!==id);a.unshift({id,name,phone,updatedAt:new Date().toISOString()});rset(a);fire()},drop=id=>{rset(rget().filter(x=>x.id!==id));fire()};
+ const hdr=f=>({name:f.name,phone:f.phone,consent:true,consentAt:f.consentAt,createdAt:f.createdAt,updatedAt:f.updatedAt});
+ const doc=p=>{const a=p.split('/'),id=a[1],sid=a[3];return {
+  get:async()=>{const j=await capi({op:'open',phone:id,pin:cloudPin});cloudFile=j.file;cloudId=id;touch(id,j.file.name,j.file.phone);return {exists:true,data:()=>hdr(j.file)}},
+  set:async d=>{if(sid){const j=await capi({op:'save',phone:id,pin:cloudPin,sid,scan:d});cloudFile=j.file;return}
+   const j=await capi({op:'create',phone:id,pin:cloudPin,name:d.name,consent:d.consent===true,phoneLabel:d.phone});cloudFile=j.file;cloudId=id;touch(id,d.name,d.phone)},
+  update:async()=>{},
+  delete:async()=>{if(sid){const j=await capi({op:'delscan',phone:id,pin:cloudPin,sid});cloudFile=j.file;return}await capi({op:'delete',phone:id,pin:cloudPin});cloudFile=null;drop(id)}}};
+ const col=p=>({orderBy:()=>col(p),limit:()=>col(p),doc:i=>doc(p+'/'+i),
+  get:async()=>{const a=p.split('/');if(a.length===3){const sc=cloudFile&&cloudId===a[1]?cloudFile.scans:{};const d=Object.entries(sc).map(([k,v])=>({id:k,data:()=>v}));return {docs:d,empty:!d.length,size:d.length}}return list()},
+  onSnapshot:cb=>{subs.push(cb);setTimeout(()=>cb(list()),0);return ()=>{}}});
+ return {doc,collection:col};
+}
+function oldLocal(){let m={};try{m=JSON.parse(localStorage.getItem('inbodyClientsDB')||'{}')}catch(e){}
+ const o={};Object.keys(m).forEach(k=>{const a=k.split('/');if(a[0]==='clients'&&a[1]){a[1]=pid(a[1]);o[a.join('/')]=m[k]}else o[k]=m[k]});return o}
+function startCloud(){db=cloudDB();BASE='clients';MODE='cloud';$('cliSec').hidden=false;$('cPin').hidden=false;$('cBk').hidden=true;
+ const pp=document.querySelector('#cliSec p[data-t="cliP"]');if(pp)pp.dataset.t='cliPO';const cs=document.querySelector('#cNew [data-t="cConsent"]');if(cs)cs.dataset.t='cConsentO';
+ document.querySelectorAll('#cliSec [data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('cLockT').textContent=t('cLockO');subRecent();if(window.updNav)updNav()}
 const cmsg=(m,e)=>{$('cMsg').textContent=m||'';$('cMsg').className=e?'e':''};
-const cErr=e=>cmsg(e&&e.code==='quota_exceeded'?(L==='ar'?'المساحة اتملت؛ امسح ملفات قديمة.':'Storage is full; delete old files.'):e&&e.code==='invalid_argument'?t('cNoWrite'):(L==='ar'?'حصلت مشكلة في الاتصال، جرّب تاني.':'Connection problem; please try again.'),1);
+const cErr=e=>cmsg(e&&e.code==='bad_pin'?(L==='ar'?`الرقم أو الـ PIN غلط.${e.left?' فاضل '+e.left+' محاولات قبل ما الملف يتقفل.':''}`:`Wrong number or PIN.${e.left?' '+e.left+' tries left before the file locks.':''}`):
+ e&&e.code==='locked'?(L==='ar'?`الملف اتقفل ${e.retry||15} دقيقة بسبب PIN غلط أكتر من مرة.`:`The file is locked for ${e.retry||15} minutes after several wrong PINs.`):
+ e&&e.code==='exists'?(L==='ar'?'الرقم ده عليه ملف بالفعل. افتحه بالـ PIN بتاعه.':'This number already has a file. Open it with its PIN.'):
+ e&&e.code==='no_storage'?(L==='ar'?'التخزين أونلاين مش متفعّل لسه.':'Online storage is not set up yet.'):
+ e&&e.code==='quota_exceeded'?(L==='ar'?'المساحة اتملت؛ امسح ملفات قديمة.':'Storage is full; delete old files.'):e&&e.code==='invalid_argument'?t('cNoWrite'):(L==='ar'?'حصلت مشكلة في الاتصال، جرّب تاني.':'Connection problem; please try again.'),1);
 function cliOff(){cmsg(t('cOff'),1);$('cOpen').disabled=true}
 function startLocal(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){return}db=localDB();BASE='clients';MODE='local';$('cliSec').hidden=false;$('cLockT').textContent=t('cLockL');subRecent();if(window.updNav)updNav()}
 if(window.claude&&window.claude.use){
@@ -1194,17 +1230,25 @@ if(window.claude&&window.claude.use){
   const x=await window.claude.use('db').catch(()=>null);if(!x)return;db=x;BASE='data/users/'+uid;MODE='claude';$('cliSec').hidden=false;$('cLockT').textContent=t('cLockC');if(window.updNav)updNav();
   {try{const mine=await db.collection(BASE).limit(1).get();if(mine.empty){const old=await db.collection('clients').get();for(const c of old.docs){await db.doc(BASE+'/'+c.id).set(c.data());const sc=await db.collection('clients/'+c.id+'/scans').get();for(const x2 of sc.docs)await db.doc(BASE+'/'+c.id+'/scans/'+x2.id).set(x2.data())}}}catch(e){}}
   subRecent()}).catch(()=>{});
-}else setTimeout(startLocal,0);
+}else setTimeout(()=>{if(/\.github\.io$/.test(location.hostname)||window.__IBC_CLOUD)startCloud();else startLocal()},0);
 let recent=[];
 function subRecent(){
  db.collection(BASE).orderBy('updatedAt','desc').limit(12).onSnapshot(sn=>{recent=sn.docs.map(d=>({id:d.id,...d.data()}));renderRecent()},()=>{});
 }
 function renderRecent(){
- $('cRecent').innerHTML=recent.map(c=>`<button type="button" data-id="${esc(c.id)}"><b>${esc(c.name||'')}</b><span>…${esc(String(c.id).slice(-4))}</span></button>`).join('');
+ let R=recent;if(MODE==='cloud'){const m=oldLocal();Object.keys(m).filter(k=>/^clients\/[^/]+$/.test(k)).forEach(k=>{const id=k.split('/')[1];if(!R.some(x=>x.id===id))R=R.concat([{id,name:m[k].name,phone:m[k].phone,old:1}])})}
+ $('cRecent').innerHTML=R.map(c=>`<button type="button" data-id="${esc(c.id)}"><b>${esc(c.name||'')}</b><span>…${esc(String(c.id).slice(-4))}</span></button>`).join('');
 }
 async function openClient(raw){
  if(!db)return cliOff();
- const id=pid(raw);if(id.length<7){cmsg(L==='ar'?'اكتب رقم تليفون صحيح.':'Enter a valid phone number.',1);return}
+ const id=pid(raw);if(id.length!==8){cmsg(L==='ar'?'اكتب رقم الموبايل 8 أرقام (من غير 965).':'Enter the 8-digit mobile number (without 965).',1);return}
+ if(MODE==='cloud'){const ar=L==='ar',pin=$('cPin').value.trim();
+  if(!pin){cur=null;$('cFile').hidden=true;$('cNew').hidden=false;$('cPinBox').hidden=false;const ol=oldLocal()['clients/'+id];$('cNameIn').value=ol&&ol.name||'';$('cPinNew').value='';$('cPin2').value='';$('cConsent').checked=false;
+   cmsg(ol?(ar?'الملف ده محفوظ على الجهاز ده بس. اختار له PIN وهينتقل أونلاين بقياساته.':'This file is only on this device. Choose a PIN and it moves online with its scans.'):'');$('cNameIn').focus();return}
+  if(!/^\d{6}$/.test(pin)){cmsg(ar?'الـ PIN لازم يكون 6 أرقام.':'The PIN must be 6 digits.',1);return}
+  cloudPin=pin;cmsg(ar?'بفتح الملف…':'Opening file…');
+  try{const sn=await db.doc(BASE+'/'+id).get();cur={id,...sn.data()};$('cNew').hidden=true;$('cPin').value='';await loadScans(true);cmsg('')}catch(e){cloudPin='';cErr(e)}
+  return}
  cmsg(L==='ar'?'بفتح الملف…':'Opening file…');
  try{
   const sn=await db.doc(BASE+'/'+id).get();
@@ -1240,7 +1284,7 @@ function renderFile(){
  const ar=L==='ar';$('cFile').hidden=false;
  $('cName').textContent=cur.name||'';
  const last=scans[scans.length-1];
- $('cMeta').textContent=`${cur.phone||cur.id} · ${scans.length} ${ar?'قياس':'scans'}${last?(ar?' · آخر قياس ':' · last scan ')+last.tdate:''}`;
+ $('cMeta').textContent=`\u2066${cur.phone||cur.id}\u2069 · ${scans.length} ${ar?'قياس':'scans'}${last?(ar?' · آخر قياس ':' · last scan ')+last.tdate:''}`;
  const S=scans.map(x=>x.inputs||{});
  if(S.length>=2){
   const a=S[0],z=S[S.length-1],pb=v=>v.bfm/v.weight*100;
@@ -1254,9 +1298,18 @@ async function createClient(){
  const ar=L==='ar',id=pid($('cPhone').value),nm=$('cNameIn').value.trim();
  if(!nm){cmsg(ar?'اكتب اسم العميل.':'Enter the client’s name.',1);return}
  if(!$('cConsent').checked){cmsg(ar?'لازم موافقة العميل قبل ما تحفظ بياناته.':'The client’s consent is needed before saving.',1);return}
+ if(MODE==='cloud'){const a=$('cPinNew').value.trim(),b=$('cPin2').value.trim();
+  if(!/^\d{6}$/.test(a)){cmsg(ar?'اختار PIN من 6 أرقام.':'Choose a 6-digit PIN.',1);return}
+  if(a!==b){cmsg(ar?'الـ PIN مش زي بعض في الخانتين.':'The two PINs do not match.',1);return}
+  if(/^(\d)\1{5}$/.test(a)||'0123456789'.includes(a)||'9876543210'.includes(a)){cmsg(ar?'اختار PIN أصعب من كده (مش 111111 ولا 123456).':'Choose a harder PIN (not 111111 or 123456).',1);return}
+  cloudPin=a}
  const now=new Date().toISOString();
- const body={name:nm,phone:$('cPhone').value.trim(),consent:true,consentAt:now,createdAt:now,updatedAt:now,scanCount:0};
- try{await db.doc(BASE+'/'+id).set(body);cur={id,...body};scans=[];$('cNew').hidden=true;$('name').value=nm;renderFile();render();cmsg(ar?'اتعمل الملف ✓ ارفع الـ InBody واحفظ القياس.':'File created ✓ Upload the InBody and save the scan.')}catch(e){cErr(e)}
+ const body={name:nm,phone:id,consent:true,consentAt:now,createdAt:now,updatedAt:now,scanCount:0};
+ try{await db.doc(BASE+'/'+id).set(body);cur={id,...body};scans=[];$('cNew').hidden=true;$('cPinBox').hidden=true;$('name').value=nm;
+  let moved=0;if(MODE==='cloud'){const m=oldLocal(),pre='clients/'+id+'/scans/';for(const k of Object.keys(m).filter(k=>k.startsWith(pre))){await db.doc(BASE+'/'+id+'/scans/'+k.slice(pre.length)).set(m[k]);moved++}
+   if(m['clients/'+id]){Object.keys(m).filter(k=>k==='clients/'+id||k.startsWith(pre)).forEach(k=>delete m[k]);try{localStorage.setItem('inbodyClientsDB',JSON.stringify(m))}catch(e){}}
+   if(moved)await loadScans(true)}
+  renderFile();render();cmsg(moved?(ar?`اتعمل الملف أونلاين ✓ واتنقل ${moved} قياس من الجهاز.`:`File created online ✓ ${moved} scans moved from this device.`):(ar?'اتعمل الملف ✓ ارفع الـ InBody واحفظ القياس.':'File created ✓ Upload the InBody and save the scan.'))}catch(e){cErr(e)}
 }
 async function saveScan(){
  const ar=L==='ar';if(!cur)return;
@@ -1280,15 +1333,18 @@ async function removeScan(id){
 async function deleteClient(){
  if(delArm!=='c'){delArm='c';renderFile();return}
  delArm=null;const ar=L==='ar',nm=cur.name;
- try{for(const x of scans)await db.doc(BASE+'/'+cur.id+'/scans/'+x.id).delete();await db.doc(BASE+'/'+cur.id).delete();cur=null;scans=[];renderFile();cmsg(ar?`اتمسح ملف ${nm}.`:`${nm}'s file was deleted.`)}catch(e){cErr(e)}
+ try{if(MODE!=='cloud')for(const x of scans)await db.doc(BASE+'/'+cur.id+'/scans/'+x.id).delete();await db.doc(BASE+'/'+cur.id).delete();cloudPin='';cur=null;scans=[];renderFile();cmsg(ar?`اتمسح ملف ${nm}.`:`${nm}'s file was deleted.`)}catch(e){cErr(e)}
 }
 $('cOpen').addEventListener('click',()=>openClient($('cPhone').value));
 $('cPhone').addEventListener('keydown',e=>{if(e.key==='Enter')openClient($('cPhone').value)});
-$('cRecent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=recent.find(x=>x.id===b.dataset.id);$('cPhone').value=c&&c.phone||b.dataset.id;openClient(b.dataset.id)});
+$('cRecent').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=recent.find(x=>x.id===b.dataset.id);$('cPhone').value=c&&c.phone||b.dataset.id;
+ if(MODE==='cloud'){const isOld=!c;if(isOld){$('cPin').value='';openClient(b.dataset.id);return}$('cPin').value='';$('cPin').focus();cmsg(L==='ar'?'اكتب الـ PIN بتاع العميل ودوس «افتح الملف».':'Enter the client’s PIN and tap “Open file”.');return}
+ openClient(b.dataset.id)});
+$('cPin').addEventListener('keydown',e=>{if(e.key==='Enter')openClient($('cPhone').value)});
 $('cCreate').addEventListener('click',createClient);
-$('cCancel').addEventListener('click',()=>{$('cNew').hidden=true;cmsg('')});
+$('cCancel').addEventListener('click',()=>{$('cNew').hidden=true;$('cPinBox').hidden=true;cmsg('')});
 $('cSave').addEventListener('click',saveScan);
-$('cClose').addEventListener('click',()=>{cur=null;scans=[];delArm=null;renderFile();cmsg('')});
+$('cClose').addEventListener('click',()=>{cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();cmsg('')});
 $('cDel').addEventListener('click',deleteClient);
 $('cList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ld){const sc=scans.find(x=>x.id===b.dataset.ld);if(sc){applyScan(sc);$('heroWrap').scrollIntoView({block:'start'})}}if(b.dataset.rm)removeScan(b.dataset.rm)});
 
@@ -1334,7 +1390,7 @@ $('exBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else{const k=b.dataset.k;excl.has(k)?excl.delete(k):excl.add(k);try{localStorage.setItem('inbodyExcl',JSON.stringify([...excl]))}catch(e){}}
  renderMeals(window.__last.o)});
 $('qNext').addEventListener('click',()=>{qi++;render()});
-const setL=x=>{L=x;if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
+const setL=x=>{L=x;if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':MODE==='cloud'?'cLockO':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
 $('bAr').addEventListener('click',()=>setL('ar'));$('bEn').addEventListener('click',()=>setL('en'));
 const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('proj'));
 applyLang();loadState();render();buildNav();
