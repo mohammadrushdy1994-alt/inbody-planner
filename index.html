@@ -222,7 +222,7 @@ input[type=number]{direction:ltr;text-align:start}
 .clist button.x{color:var(--red)}
 #cMsg{font-size:14px;font-weight:600;color:var(--teal)}
 #cMsg.e{color:var(--red)}
-.cmp{margin-bottom:12px;padding:12px 14px;border-radius:14px;background:#e7f6f3;border-inline-start:4px solid #12a89c}.cmp.warn{background:#fff6e6;border-color:#e8b04b}.cmp.bad{background:#fde8e4;border-color:#d9503f}.cmp p{margin:6px 0 0}
+.cmp{margin-bottom:12px;padding:12px 14px;border-radius:14px;background:#e7f6f3;border-inline-start:4px solid #12a89c}.cmp.t-warn{background:#fff6e6;border-color:#e8b04b}.cmp.t-bad{background:#fde8e4;border-color:#d9503f}.cmp p{margin:6px 0 0}
 .nxt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border-radius:12px;background:#f7f1e8}
 .badf{outline:2px solid var(--red)!important;background:#fde8e4!important}
 #cRec{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fff6e6;border:1px dashed #e8b04b}#cRec b.code{display:block;font-size:22px;letter-spacing:2px;direction:ltr;text-align:center;margin:6px 0;font-family:ui-monospace,Consolas,monospace;color:#0B2440}
@@ -508,7 +508,7 @@ const N=x=>`<span class="num">${x}</span>`;
 let L='ar';
 try{L=localStorage.getItem('inbodyLang')||'ar'}catch(e){}
 const t=k=>(T[k]||[k,k])[L==='ar'?0:1];
-const APPV='2.6 · 2026-12-16';
+const APPV='2.7 · 2026-12-16';
 const fmtD=d=>d.toLocaleDateString(L==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 const G=()=>L==='ar'?'جم':'g';
 
@@ -1543,7 +1543,7 @@ function renderFile(){
   $('cProg').innerHTML=`<div class="cprog">${M.map(([n,u,vs,c,good])=>{const ch=r1(vs[vs.length-1]-vs[0]);const ok=good===0?null:(good>0?ch>0:ch<0);return `<div class="cpc"><span class="mut">${n} (${esc(scans[0].tdate)} → ${esc(scans[scans.length-1].tdate)})</span><div class="d" style="color:${ok===null?'inherit':ok?'#22c56f':'#ef4b3c'}"><span class="num">${ch>0?'+':''}${ch} ${u}</span></div>${spark(vs,c)}</div>`}).join('')}</div>`;
  }else $('cProg').innerHTML=`<p class="mut">${ar?'احفظ القياس الجاي عشان التطور يظهر هنا.':'Save the next scan to see progress here.'}</p>`;
  const cm=cmpScans(),ns=nextScan();
- if(cm)$('cProg').insertAdjacentHTML('afterbegin',`<div class="cmp ${cm.tone}"><b>${t('cmpH')}</b>${cm.lines.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`);
+ if(cm)$('cProg').insertAdjacentHTML('afterbegin',`<div class="cmp t-${cm.tone}"><b>${t('cmpH')}</b>${cm.lines.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`);
  if(ns)$('cProg').insertAdjacentHTML('beforeend',`<div class="nxt"><span>${t('nextL')}: <b>${fmtD(ns[0])} – ${fmtD(ns[1])}</b></span>${window.claude?'':`<button type="button" class="cbtn gh" id="icsB">${t('icsB')}</button>`}</div>`);
  $('cList').innerHTML=scans.length?`<tr><th>${ar?'التاريخ':'Date'}</th><th>Weight</th><th>SMM</th><th>PBF</th><th></th></tr>`+scans.slice().reverse().map(x=>{const v=x.inputs||{};return `<tr><td>${esc(x.tdate)}</td><td>${esc(v.weight)}</td><td>${esc(v.smm)}</td><td>${r1(v.bfm/v.weight*100)}%</td><td style="white-space:nowrap"><button type="button" data-ld="${esc(x.id)}">${ar?'افتح':'Load'}</button> <button type="button" class="x" data-rm="${esc(x.id)}">${delArm==='s'+x.id?(ar?'متأكد؟':'Sure?'):(ar?'امسح':'Delete')}</button></td></tr>`}).join(''):'';
  $('cDel').textContent=delArm==='c'?t('cDel2'):t('cDel');$('cDel').className='cbtn '+(delArm==='c'?'rd':'gh');
