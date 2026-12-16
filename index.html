@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InBody Nutrition Planner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F7F1E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BodyCal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<title>BodyCal</title>
 <meta name="claude:search" content="Bilingual Arabic and English nutrition planner that turns an InBody body-composition report into daily calories, protein, fat and carbs, food portions and a predicted goal date. It shows a progress ring, a macro plate, achievement badges, a milestone path, motivational lines and evidence-graded supplement cards with safety warnings, and saves the plan as a PDF. Bright navy, teal and orange fitness-app look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +106,7 @@ svg{direction:ltr}
 <header class="top"><section>
   <div class="bar">
     <div class="brand"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="var(--logo-bg)"/><circle cx="512" cy="512" r="330" fill="none" stroke="#12A89C" stroke-width="92" stroke-linecap="round" stroke-dasharray="740.8 2073.5" stroke-dashoffset="-65.0" transform="rotate(-90 512 512)"/><circle cx="512" cy="512" r="330" fill="none" stroke="#E8B04B" stroke-width="92" stroke-linecap="round" stroke-dasharray="367.6 2073.5" stroke-dashoffset="-935.8" transform="rotate(-90 512 512)"/><circle cx="512" cy="512" r="330" fill="none" stroke="#4D8FDC" stroke-width="92" stroke-linecap="round" stroke-dasharray="575.0 2073.5" stroke-dashoffset="-1433.5" transform="rotate(-90 512 512)"/><circle cx="512" cy="408" r="66" fill="var(--logo-ink)"/><rect x="412" y="500" width="200" height="214" rx="72" fill="var(--logo-ink)"/><circle cx="716" cy="252" r="40" fill="#F07A3A"/></svg><b class="wm">Body<span>Cal</span></b><span class="beta" data-t="brand"></span></div>
-    <div class="lang" role="group" aria-label="Language"><button type="button" id="bAr" aria-pressed="true">عربي</button><button type="button" id="bEn" aria-pressed="false">English</button></div>
+    <button type="button" id="instBtn" class="inst" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="instT"></span></button><div class="lang" role="group" aria-label="Language"><button type="button" id="bAr" aria-pressed="true">عربي</button><button type="button" id="bEn" aria-pressed="false">English</button></div>
   </div>
   <h1 data-t="title"></h1>
   <p class="lead" data-t="lead"></p>
@@ -1284,6 +1292,51 @@ $('bAr').addEventListener('click',()=>setL('ar'));$('bEn').addEventListener('cli
 const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('proj'));
 applyLang();loadState();render();buildNav();
 }
+</script>
+
+<style>
+.inst{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:40px;background:var(--teal);color:#fff;box-shadow:0 6px 14px rgba(18,168,156,.3);margin-inline-end:8px}
+.inst svg{width:16px;height:16px}
+.inst[hidden]{display:none!important}
+@media (max-width:460px){.inst{padding:8px 11px;font-size:12px;gap:4px;margin-inline-end:6px}.inst svg{width:14px;height:14px}}
+@media (max-width:420px){.brand{gap:7px!important}.brand .logo{width:34px!important;height:34px!important}.brand .wm{font-size:18px!important}.lang button{padding:7px 10px!important;font-size:13px}}
+#instSheet{position:fixed;inset:0;z-index:99;background:rgba(30,20,10,.45);display:flex;align-items:flex-end;justify-content:center}
+#instSheet[hidden]{display:none!important}
+#instSheet .ibx{display:block!important;text-align:start;background:var(--card,#fffdf9);color:var(--ink);width:min(520px,100%);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+#instSheet .ibx h3{margin:0 0 6px;display:flex;align-items:center;gap:10px;font-size:19px}
+#instSheet .ibx h3 img{width:44px!important;height:44px!important;max-width:none;flex:none;border-radius:12px}
+#instSheet .ibx ol{display:block;margin:12px 0 16px;padding-inline-start:22px;line-height:1.9;font-size:15px}
+#instSheet .ibx button{display:block;width:100%;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:800;background:var(--orange,#f07a3a);color:#fff;cursor:pointer}
+</style>
+<div id="instSheet" hidden role="dialog" aria-modal="true"><div class="ibx"><h3><img src="icon-180.png" alt=""><span id="instH"></span></h3><ol id="instL"></ol><button type="button" id="instX"></button></div></div>
+<script>
+(function(){
+ const sec=location.protocol==='https:'||location.hostname==='localhost';
+ if('serviceWorker' in navigator&&sec)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const btn=document.getElementById('instBtn'),sheet=document.getElementById('instSheet');
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const AR=()=>document.documentElement.lang!=='en';
+ let ev=null;
+ const label=()=>{document.getElementById('instT').textContent=AR()?'ثبّت':'Install';btn.title=AR()?'ثبّت BodyCal على الشاشة':'Install BodyCal'};
+ new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ if(standalone||!sec)return;
+ label();btn.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+ addEventListener('appinstalled',()=>{btn.hidden=true;sheet.hidden=true});
+ function show(){
+  const a=AR();
+  document.getElementById('instH').textContent=a?'ثبّت BodyCal على موبايلك':'Install BodyCal on your phone';
+  const steps=ios?(a?['دوس زرار المشاركة <b>⎋</b> تحت في Safari','اختار «<b>إضافة إلى الشاشة الرئيسية</b>»','دوس «<b>إضافة</b>»، وهتلاقي أيقونة BodyCal على الشاشة']:['Tap the <b>Share</b> button at the bottom of Safari','Choose “<b>Add to Home Screen</b>”','Tap “<b>Add</b>”; the BodyCal icon appears on your screen'])
+   :(a?['افتح قايمة المتصفح <b>⋮</b> فوق','اختار «<b>تثبيت التطبيق</b>» أو «<b>إضافة إلى الشاشة الرئيسية</b>»','أكّد، وهتلاقي أيقونة BodyCal على الشاشة']:['Open the browser menu <b>⋮</b>','Choose “<b>Install app</b>” or “<b>Add to Home screen</b>”','Confirm; the BodyCal icon appears on your screen']);
+  document.getElementById('instL').innerHTML=steps.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('instX').textContent=a?'تمام':'Got it';
+  sheet.hidden=false;
+ }
+ btn.addEventListener('click',async()=>{if(ev){ev.prompt();const r=await ev.userChoice.catch(()=>null);ev=null;if(r&&r.outcome==='accepted')btn.hidden=true}else show()});
+ document.getElementById('instX').addEventListener('click',()=>sheet.hidden=true);
+ sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+})();
 </script>
 </body>
 </html>
