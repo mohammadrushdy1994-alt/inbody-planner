@@ -342,18 +342,19 @@ input[type=number]{direction:ltr;text-align:start}
 </section>
 
 <style>
-#proj{width:100%;height:240px;display:block}
+#proj{height:262px;display:block;max-width:none;flex:none}
 .tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
 .tl b{font-size:22px;display:block}
 </style>
 <section id="timeSec">
   <h2 data-t="timeH"></h2>
   <p class="mut" data-t="timeP"></p>
-  <div class="card"><svg id="proj" role="img"></svg></div>
+  <div class="card"><div class="projW"><svg id="projY" aria-hidden="true"></svg><div class="projS" id="projS"><svg id="proj" role="img"></svg></div></div><p class="mut projHint" id="projHint" hidden></p></div>
   <div class="tl" id="tl"></div>
 </section>
 
 <style>
+.projW{display:flex;direction:ltr;align-items:flex-start}#projY{flex:none;width:44px;height:262px}.projS{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}.projS svg{display:block;height:262px}.projHint{font-size:12px;text-align:center;margin:6px 0 0}
 .ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .ins .card{border-inline-start:6px solid var(--c)}
 .ins b{font-size:24px}
@@ -507,7 +508,7 @@ const N=x=>`<span class="num">${x}</span>`;
 let L='ar';
 try{L=localStorage.getItem('inbodyLang')||'ar'}catch(e){}
 const t=k=>(T[k]||[k,k])[L==='ar'?0:1];
-const APPV='2.5 · 2026-12-16';
+const APPV='2.6 · 2026-12-16';
 const fmtD=d=>d.toLocaleDateString(L==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'});
 const G=()=>L==='ar'?'جم':'g';
 
@@ -1115,26 +1116,55 @@ function renderMeals(o){
  $('dayTot').innerHTML=row(t('dayTot')+' (kcal)',kc,o.kcal,'#ff7a3d')+row('Protein ('+g+')',D[0],o.p,COL.p)+row('Carbs ('+g+')',D[1],Math.max(o.carb,1),COL.c)+row('Fat ('+g+')',D[2],o.fat,COL.f);
 }
 
-function drawProj(d,o){
- const svg=$('proj');const W=svg.clientWidth||600,Hh=240,pl=44,pr=20,pt=24,pb=32,rtl=L==='ar';
- if(o.mode==='keep'||!o.weeks){svg.innerHTML='';return}
- const n=Math.ceil(o.wMax),sg=o.mode==='cut'?-1:1;
+// Weight forecast. On screen: a fixed width per week that scrolls sideways for long plans.
+// In the PDF (fitW): the whole plan fitted to one page width, with sparser labels.
+function projSVG(d,o,fitW){
+ const rtl=L==='ar',Hh=262,pt=30,pb=50,yw=fitW?44:0,pad=fitW?14:18;
+ const n=Math.max(1,Math.ceil(o.wMax)),sg=o.mode==='cut'?-1:1;
+ const view=fitW||Math.max(240,($('projS').clientWidth||560));
+ const ppw=fitW?(fitW-yw-2*pad)/n:Math.max(30,(view-2*pad)/n);
+ const W=fitW||Math.round(n*ppw+2*pad);
  const f=(w,r)=>{const v=d.weight+sg*r*w;return sg<0?Math.max(o.target,v):Math.min(o.target,v)};
  const p1=[],p2=[];for(let w=0;w<=n;w++){p1.push([w,f(w,o.wk)]);p2.push([w,f(w,o.wk/1.4)])}
- const lo=Math.min(d.weight,o.target)-0.5,hi=Math.max(d.weight,o.target)+0.5;
- const X=w=>rtl?W-pr-(w/n)*(W-pl-pr):pl+(w/n)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(Hh-pt-pb);
+ const rg=Math.abs(d.weight-o.target),ys=rg<=8?1:rg<=16?2:rg<=40?5:10;
+ const lo=Math.floor((Math.min(d.weight,o.target)-0.5)/ys)*ys,hi=Math.ceil((Math.max(d.weight,o.target)+0.5)/ys)*ys;
+ const x0=yw+pad,x1=W-pad,X=w=>rtl?x1-w*ppw:x0+w*ppw,Y=v=>pt+(hi-v)/(hi-lo)*(Hh-pt-pb);
  const path=p=>p.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ');
- let s=`<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12c2b4" stop-opacity=".35"/><stop offset="1" stop-color="#12c2b4" stop-opacity="0"/></linearGradient></defs>`;
- for(let v=Math.ceil(lo);v<=hi;v++)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${rtl?pl-6:pl-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6" font-family="Alexandria">${v}</text>`;
- const st=n>12?4:2;for(let w=0;w<=n;w+=st)s+=`<text x="${X(w)}" y="${Hh-8}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".6" font-family="Alexandria">${rtl?'أ':'W'}${w}</text>`;
- s+=`<path d="${path(p2)} L ${X(n)} ${Hh-pb} L ${X(0)} ${Hh-pb} Z" fill="url(#ar)"/>`;
- s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(o.target)}" y2="${Y(o.target)}" stroke="#ff7a3d" stroke-width="2" stroke-dasharray="6 5"/>`;
+ const ff='font-family="Alexandria"',dr=rtl?'direction="rtl"':'',gid='ar'+(fitW?'p':'');
+ let s=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12c2b4" stop-opacity=".35"/><stop offset="1" stop-color="#12c2b4" stop-opacity="0"/></linearGradient></defs>`;
+ for(let v=lo;v<=hi+1e-9;v+=ys){s+=`<line x1="${yw}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0B2440" opacity=".1"/>`;if(fitW)s+=`<text x="${yw-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#0B2440" opacity=".65" ${ff}>${v}</text>`}
+ const steps=[1,2,4,8,12,26,52],k=steps.find(q=>q*ppw>=34)||52,k2=steps.find(q=>q>=k&&q*ppw>=84)||52;
+ const sd=d.tdate&&!isNaN(new Date(d.tdate))?new Date(d.tdate):new Date();
+ const at=w=>new Date(+sd+w*7*864e5);
+ const sdt=w=>{const x=at(w);return x.toLocaleDateString(rtl?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short'})+((w===0||x.getMonth()===0&&x.getDate()<=7*k2)?' '+x.getFullYear():'')};
+ for(let w=0;w<=n;w++){
+  if(w%k===0)s+=`<line x1="${X(w)}" x2="${X(w)}" y1="${Hh-pb}" y2="${Hh-pb+5}" stroke="#0B2440" opacity=".35"/><text x="${X(w)}" y="${Hh-pb+19}" font-size="11.5" text-anchor="middle" fill="#0B2440" opacity=".75" ${ff}>${w}</text>`;
+  if(w%k2===0&&w>0)s+=`<text x="${X(w)}" y="${Hh-pb+36}" font-size="10.5" text-anchor="middle" fill="#8a6d4a" ${ff} ${dr}>${sdt(w)}</text>`;
+ }
+ s+=`<text x="${rtl?Math.min(X(0),W-24):Math.max(X(0),yw+24)}" y="${Hh-pb+36}" font-size="10.5" text-anchor="middle" fill="#0B2440" opacity=".55" ${ff}>${rtl?'أسبوع':'week'}</text>`;
+ s+=`<path d="${path(p2)} L ${X(n)} ${Hh-pb} L ${X(0)} ${Hh-pb} Z" fill="url(#${gid})"/>`;
+ s+=`<line x1="${yw}" x2="${W}" y1="${Y(o.target)}" y2="${Y(o.target)}" stroke="#ff7a3d" stroke-width="2" stroke-dasharray="6 5"/>`;
  s+=`<path d="${path(p2)}" fill="none" stroke="#12c2b4" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="${path(p1)}" fill="none" stroke="#12c2b4" stroke-width="4" stroke-linecap="round"/>`;
- const gx=X(Math.ceil(o.weeks)),gy=Y(o.target);
+ const gw=Math.ceil(o.weeks),gx=X(gw),gy=Y(o.target),up=sg<0,fl=true;
  s+=`<g transform="translate(${gx} ${gy})"><line x1="0" y1="0" x2="0" y2="-22" stroke="#ff7a3d" stroke-width="3"/><path d="M0 -22 L${rtl?-16:16} -16 L0 -10 Z" fill="#ffc23d"/></g>`;
- s+=`<text x="${rtl?pl+4:W-pr-4}" y="${Y(o.target)+18}" font-size="13" font-weight="700" fill="#ff7a3d" text-anchor="${rtl?'start':'end'}" font-family="Alexandria">${L==='ar'?'الهدف':'Goal'} ${r1(o.target)} kg</text>`;
- s+=`<circle cx="${X(0)}" cy="${Y(d.weight)}" r="6" fill="#12c2b4" stroke="#fff" stroke-width="2"/>`;
- svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.setAttribute('aria-label',L==='ar'?'توقع الوزن أسبوع بأسبوع':'Week-by-week weight forecast');svg.innerHTML=s;
+ s+=`<text x="${gx}" y="${gy-28}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#ff7a3d" ${ff} ${dr}>${rtl?'أسبوع '+gw:'Week '+gw}</text>`;
+ const wm=Math.ceil(o.wMax),wx=Math.min(W-26,Math.max(yw+26,X(wm)));if(wm>gw&&Math.abs(X(wm)-gx)>40)s+=`<circle cx="${X(wm)}" cy="${gy}" r="4" fill="#fff" stroke="#12c2b4" stroke-width="2"/><text x="${wx}" y="${gy-10}" font-size="10.5" text-anchor="middle" fill="#0e8a80" ${ff} ${dr}>${rtl?'أسبوع '+wm:'Week '+wm}</text>`;
+ s+=`<text x="${rtl?X(0)-8:X(0)+8}" y="${Y(o.target)+18}" font-size="13" font-weight="700" fill="#ff7a3d" text-anchor="start" ${ff} ${dr}>${rtl?'الهدف':'Goal'} ${r1(o.target)} kg</text>`;
+ s+=`<circle cx="${X(0)}" cy="${Y(d.weight)}" r="6" fill="#12c2b4" stroke="#fff" stroke-width="2"/><text x="${rtl?X(0)-10:X(0)+10}" y="${Y(d.weight)+(up?-10:16)}" font-size="12" font-weight="700" fill="#0e8a80" text-anchor="${rtl?'end':'start'}" ${ff}>${r1(d.weight)} kg</text>`;
+ const yax=[];for(let v=lo;v<=hi+1e-9;v+=ys)yax.push(`<text x="38" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6" ${ff}>${v}</text>`);
+ yax.push(`<text x="38" y="${pt-12}" font-size="10" text-anchor="end" fill="currentColor" opacity=".5" ${ff}>kg</text>`);
+ return {svg:s,W,H:Hh,n,ppw,view,yax:yax.join('')};
+}
+function drawProj(d,o){
+ const svg=$('proj'),ar=L==='ar';
+ if(o.mode==='keep'||!o.weeks){svg.innerHTML='';$('projY').innerHTML='';$('projHint').hidden=true;return}
+ const r=projSVG(d,o,0);
+ svg.setAttribute('viewBox',`0 0 ${r.W} ${r.H}`);svg.setAttribute('width',r.W);svg.setAttribute('height',r.H);
+ svg.setAttribute('aria-label',ar?'توقع الوزن أسبوع بأسبوع':'Week-by-week weight forecast');svg.innerHTML=r.svg;
+ $('projY').setAttribute('viewBox',`0 0 44 ${r.H}`);$('projY').innerHTML=r.yax;
+ const sc=$('projS');sc.dir=ar?'rtl':'ltr';const key=[d.weight,o.target,r.n,L].join('|');if(sc.dataset.k!==key){sc.dataset.k=key;sc.scrollLeft=0}
+ const wide=r.W>r.view+4;$('projHint').hidden=!wide;
+ if(wide)$('projHint').textContent=ar?`اسحب الرسم يمين وشمال عشان تشوف الـ ${r.n} أسبوع كلهم`:`Swipe the chart sideways to see all ${r.n} weeks`;
 }
 
 /* ---------- report ---------- */
@@ -1149,7 +1179,7 @@ function buildReport(){
  if(window.__stop)h+=`<div class="w">${esc(window.__stop)}</div>`;
  else{
   h+=`<div class="blk"><h2>${t('planH')}</h2><div class="k4"><div style="--c:#ff7a3d">${ar?'السعرات (kcal)':'Calories (kcal)'}<b>${o.kcal}</b></div><div style="--c:#12c2b4">Protein (${g})<b>${r0(o.p)}</b></div><div style="--c:#ffc23d">Fat (${g})<b>${r0(o.fat)}</b></div><div style="--c:#4d9bff">Carbs (${g})<b>${r0(Math.max(o.carb,0))}</b></div></div><table style="margin-top:8px">${row('TDEE (kcal)',r10(o.tdee)+' = '+r0(o.bmr)+' × '+d.act)}${row((ar?'العجز / الفائض':'Deficit / surplus')+' (kcal)',o.mode==='cut'?'-'+r10(o.def):o.mode==='gain'?'+250':'0')}${row((ar?'بروتين كل وجبة':'Protein per meal')+' ('+g+')',r0(o.meal)+' × 4')}${row('Fiber ('+g+')',r0(o.fiber))}${row(ar?'المية':'Water',ar?'2.5–3 لتر':'2.5–3 L')}</table></div>`;
-  if(o.mode!=='keep')h+=`<div class="blk"><h2>${t('timeH')}</h2><table>${row(ar?'الوزن المستهدف (kg)':'Target weight (kg)',r1(o.target))}${row(ar?'أسرع تقدير':'Fastest estimate',fmtD(o.d1)+' · '+Math.ceil(o.weeks)+(ar?' أسبوع':' weeks'))}${row(ar?'تقدير واقعي':'Realistic estimate',fmtD(o.d2)+' · '+Math.ceil(o.wMax)+(ar?' أسبوع':' weeks'))}${row(ar?'المتابعة':'Follow-up',ar?'InBody كل 3–4 أسابيع في نفس الظروف':'InBody every 3–4 weeks in the same conditions')}</table></div>`;
+  if(o.mode!=='keep'){const pr=projSVG(d,o,660);h+=`<div class="blk"><h2>${t('timeH')}</h2><div dir="ltr" style="width:${pr.W}px;margin:0 auto 8px"><svg xmlns="http://www.w3.org/2000/svg" width="${pr.W}" height="${pr.H}" viewBox="0 0 ${pr.W} ${pr.H}" style="display:block">${pr.svg}</svg></div><table>${row(ar?'الوزن المستهدف (kg)':'Target weight (kg)',r1(o.target))}${row(ar?'أسرع تقدير':'Fastest estimate',fmtD(o.d1)+' · '+Math.ceil(o.weeks)+(ar?' أسبوع':' weeks'))}${row(ar?'تقدير واقعي':'Realistic estimate',fmtD(o.d2)+' · '+Math.ceil(o.wMax)+(ar?' أسبوع':' weeks'))}${row(ar?'المتابعة':'Follow-up',ar?'InBody كل 3–4 أسابيع في نفس الظروف':'InBody every 3–4 weeks in the same conditions')}</table></div>`}
   if(window.__alerts.length)h+=`<div class="blk"><h2>${ar?'تنبيهات':'Alerts'}</h2>${window.__alerts.map(x=>`<div class="w">${esc(x)}</div>`).join('')}</div>`;
   h+=`<h2>${t('mealsH')}</h2>${window.__meals.map(m=>`<div class="blk" style="margin-bottom:6px"><b>${tr(m.t)}: ${tr(m.l)}</b> <span style="color:#4e6378">(P ${r0(m.tot[0])} · C ${r0(m.tot[1])} · F ${r0(m.tot[2])} ${g})</span><table><tr>${m.items.map(([k,q])=>`<td>${tr(FOOD[k].n)}: <b>${qty(k,q)}</b></td>`).join('')}</tr></table></div>`).join('')}<div style="font-size:11px;color:#4e6378">${ar?'الأوزان بعد الطبخ (الشوفان ناشف)، والقيم تقريبية من USDA FoodData Central.':'Cooked weights (oats dry); approximate values from USDA FoodData Central.'}</div>`;
  }
@@ -1434,7 +1464,7 @@ async function newCode(){const ar=L==='ar';if(!cur||MODE!=='cloud')return;
  try{const j=await capi({op:'newcode',phone:cur.id,pin:cloudPin});window.__rc=j.recovery;showRec();cmsg(ar?'اتعمل كود استرجاع جديد، والقديم بطّل يشتغل.':'A new recovery code was made; the old one no longer works.')}catch(e){cErr(e)}}
 function closeClient(){hideRec();$('cRst').hidden=true;cur=null;scans=[];delArm=null;cloudPin='';cloudFile=null;renderFile();resetForm();updBar()}
 function updBar(){const b=$('curBar');if(!b)return;const ar=L==='ar';
- if(cur){b.hidden=false;$('curBarT').innerHTML=`${ar?'ملف مفتوح:':'Open file:'} <b>${esc(cur.name||'')}</b> <span class="mut">⁦${esc(String(cur.phone||cur.id))}⁩</span>`}
+ if(cur){b.hidden=false;$('curBarT').innerHTML=`${ar?'ملف مفتوح:':'Open file:'} <b>${esc(cur.name||'')}</b>${String(cur.name||'').replace(/\D/g,'')===String(cur.phone||cur.id).replace(/\D/g,'')?'':` <span class="mut">⁦${esc(String(cur.phone||cur.id))}⁩</span>`}`}
  else b.hidden=true}
 async function openClient(raw){
  if(!db)return cliOff();
@@ -1625,7 +1655,7 @@ $('exBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('qNext').addEventListener('click',()=>{qi++;render()});
 const setL=x=>{L=x;if(MODE)setTimeout(()=>{$('cLockT').textContent=t(MODE==='local'?'cLockL':MODE==='cloud'?'cLockO':'cLockC')},0);try{localStorage.setItem('inbodyLang',x)}catch(e){}applyLang();render();renderFile();buildNav();if(navOn){const k=navOn;navOn=null;setOn(k)}};
 $('bAr').addEventListener('click',()=>setL('ar'));$('bEn').addEventListener('click',()=>setL('en'));
-const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('proj'));
+const projRO=new ResizeObserver(()=>{if(window.__last)drawProj(window.__last.d,window.__last.o)});projRO.observe($('projS'));
 applyLang();try{localStorage.removeItem(KEY)}catch(e){}render();buildNav();
 }
 </script>
